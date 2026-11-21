@@ -129,7 +129,7 @@ SOPORTE_NAVEGACION = r"""<!doctype html><html><body style='margin:0'>
     const principal = doc.querySelector('[data-testid="stMain"]') ||
       doc.querySelector('section.main');
     if (!principal || !principal.textContent.includes(
-        '¡Bienvenido/a a la Herramienta de Extracción de Datos!')) return;
+        '¡Bienvenido/a al Sistema Integrado de Gestión de Información Preanalítica (SIGIP)!')) return;
     if (UI.cambioArea) UI.cambioArea();
     principal.style.visibility = 'hidden';
     let observador = null;
@@ -144,7 +144,7 @@ SOPORTE_NAVEGACION = r"""<!doctype html><html><body style='margin:0'>
     observador = new MutationObserver(() => {
       // Mostrar solo cuando la nueva vista por área ya tiene sus pestañas.
       if (principal.querySelector('[role="tablist"]') &&
-          !principal.textContent.includes('¡Bienvenido/a a la Herramienta de Extracción de Datos!')) mostrar();
+          !principal.textContent.includes('¡Bienvenido/a al Sistema Integrado de Gestión de Información Preanalítica (SIGIP)!')) mostrar();
     });
     observador.observe(principal, {childList: true, subtree: true});
     respaldo = host.setTimeout(mostrar, 6000);

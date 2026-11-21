@@ -1,4 +1,4 @@
-# Herramienta de extracción de datos para laboratorio
+# Sistema Integrado de Gestión de Información Preanalítica (SIGIP)
 
 Aplicación desarrollada con Python y Streamlit para extraer información de documentos PDF y completar fichas técnicas en Excel.
 

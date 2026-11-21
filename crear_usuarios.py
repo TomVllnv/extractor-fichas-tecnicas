@@ -10,13 +10,13 @@ from gestion_compartida import ruta_base, inicializar, crear_usuario, conexion_c
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Usuarios de la Herramienta de extracción de datos para laboratorio")
+    parser = argparse.ArgumentParser(description="Usuarios de la Sistema Integrado de Gestión de Información Preanalítica (SIGIP)")
     parser.add_argument("--usuarios", type=int, default=3, help="Cantidad de cuentas a crear o actualizar")
     parser.add_argument("--desactivar", metavar="USUARIO", help="Deshabilitar una cuenta sin borrar su historial")
     args = parser.parse_args()
     ruta = ruta_base()
     inicializar(ruta)
-    print("Herramienta de extracción de datos para laboratorio — administración de usuarios")
+    print("Sistema Integrado de Gestión de Información Preanalítica (SIGIP) — administración de usuarios")
     print("SQLite:", ruta)
     if args.desactivar:
         respuesta = input(f"¿Desactivar el acceso de «{args.desactivar}»? (sí/no): ").strip().casefold()

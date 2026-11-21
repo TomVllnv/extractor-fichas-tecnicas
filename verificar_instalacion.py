@@ -5,7 +5,7 @@ from gestion_compartida import ruta_base, inicializar, conexion_cerrada, cantida
 def main():
     ruta = ruta_base()
     inicializar(ruta)
-    print("Herramienta de extracción de datos para laboratorio")
+    print("Sistema Integrado de Gestión de Información Preanalítica (SIGIP)")
     print("Ubicación SQLite:", ruta)
     with conexion_cerrada(ruta) as con:
         print("Integridad:", con.execute("PRAGMA integrity_check").fetchone()[0])

@@ -1,4 +1,4 @@
-"""Fuentes documentales controladas de la Herramienta de extracción de datos para laboratorio.
+"""Fuentes documentales controladas de la Sistema Integrado de Gestión de Información Preanalítica (SIGIP).
 
 - Normas Generales de Toma de Muestras: cuatro valores por defecto.
 - Cartera de Acreditación: seis valores por prestación (clave «Prestación»).

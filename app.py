@@ -29,7 +29,7 @@ import deteccion_pdf as dp
 import derivados_estructurado as de
 from uuid import uuid4
 
-APP_TITLE = 'Herramienta de extracción de datos para laboratorio'
+APP_TITLE = 'Sistema Integrado de Gestión de Información Preanalítica (SIGIP)'
 MAX_PDFS_PERMITIDOS = 5
 DB_PATH = gp.ruta_base()
 gp.inicializar(DB_PATH)
@@ -4943,7 +4943,7 @@ with st.sidebar:
 # --- VISTA PRINCIPAL ---
 if st.session_state.get("area_activa") is None:
     st.write("")
-    st.info("### ¡Bienvenido/a a la Herramienta de Extracción de Datos!")
+    st.info(f"### ¡Bienvenido/a al {APP_TITLE}!")
     
     st.markdown(
         """
