@@ -1,0 +1,1328 @@
+{
+  "version": 1,
+  "perfiles": [
+    {
+      "id": "barnafi_krause_ficha",
+      "laboratorios": [
+        "Barnafi Krause",
+        "Laboratorio Barnafi Krause",
+        "Barnafi y Krause",
+        "Laboratorio Barnafi y Krause",
+        "BK Lab",
+        "BKLAB",
+        "BK",
+        "Laboratorio BK",
+        "Laboratorio Clínico BK",
+        "B. Krause"
+      ],
+      "senales_documentales": [
+        "Código BK",
+        "bklab.cl",
+        "Formulario para entrega de información a pacientes ambulatorios",
+        "Barnafi Krause"
+      ],
+      "senales_minimas": 2,
+      "tipo": "ficha_etiqueta_valor",
+      "etiquetas": {
+        "Código BK": "@codigo_interno",
+        "Código FONASA": "@codigo_fonasa",
+        "Tiempo de respuesta": "Plazo entrega resultados",
+        "Unidad de medida": "@unidad",
+        "Días y hora de proceso": "@dias",
+        "Principio del método": "Método de procesamiento",
+        "Propósito del examen": "Información clínica",
+        "Componentes/Alérgeno": "@componentes",
+        "Tipo de muestra primaria": "@muestra_primaria",
+        "Tipo de muestra requerida": "@muestra",
+        "Volumen mínimo": "@volumen",
+        "Indicaciones toma de muestra": "Procedimiento de toma de muestras",
+        "Procesamiento de muestras": "Procesamiento de muestras",
+        "Procesamiento de la muestra": "Procesamiento de muestras",
+        "Valor crítico": "Valor crítico",
+        "Valores críticos": "Valor crítico",
+        "Preparación del paciente": "Preparación del paciente",
+        "Medio de transporte": "@medio",
+        "Estabilidad de la muestra": "@estabilidad_transporte",
+        "Condiciones de transporte": "Condiciones de envío al Laboratorio",
+        "Observaciones adicionales": "@observaciones",
+        "Hemólisis": "@hemolisis",
+        "Lipemia": "@lipemia",
+        "Ictericia": "@ictericia",
+        "Protección de la luz": "@proteccion_luz",
+        "Requiere evitar tubo de vidrio": "@evitar_vidrio",
+        "Interferentes": "@interferentes"
+      },
+      "referencia": {
+        "etiquetas": [
+          "Valor de referencia",
+          "Valores de referencia"
+        ],
+        "modo": "seccion_completa",
+        "titulo_seccion": "Rango de referencia",
+        "fin_seccion": [
+          "Tabla de Temperaturas",
+          "Información general",
+          "Muestra y Transporte",
+          "Restricciones"
+        ]
+      },
+      "muestra": {
+        "principal": "@muestra",
+        "alternativa": "@muestra_primaria",
+        "medio": "@medio",
+        "volumen": "@volumen"
+      },
+      "tabla_temperaturas": {
+        "titulo": "Tabla de Temperaturas",
+        "complementar_transporte": true,
+        "complementar_estabilidad": false
+      },
+      "equivalencias_examenes": [
+        {
+          "nombre_documento": "Streptococcus agalactiae por PCR-RT",
+          "nombres_lis": [
+            "S. AGALACTIE PCR",
+            "S. AGALACTIAE PCR",
+            "STREPTOCOCCUS AGALACTIAE PCR"
+          ],
+          "titulos_documento": [
+            "Streptococcus grupo B (Agalactiae) por PCR-RT"
+          ]
+        }
+      ],
+      "campos_no_extraer": [
+        "Estabilidad de la muestra"
+      ]
+    },
+    {
+      "id": "hospital_clinico_uchile_instructivo",
+      "tipo": "instructivo_institucional",
+      "laboratorios": [
+        "Hospital Clínico de la Universidad de Chile",
+        "Hospital Clínico Universidad de Chile",
+        "Hospital Clínico U. de Chile",
+        "Hospital Clínico de la U. de Chile",
+        "Hospital Clínico Universidad de Chile HCUCH"
+      ],
+      "senales_documentales": [
+        "universidad de chile",
+        "laboratorio citogenetica",
+        "hospital clinico"
+      ],
+      "senales_minimas": 2,
+      "etiquetas": {},
+      "encabezados": {
+        "Condiciones de envío al Laboratorio": [
+          "TRASLADO DE MUESTRA",
+          "TRANSPORTE Y ENVÍO"
+        ],
+        "Plazo entrega resultados": [
+          "ENTREGA DE EXAMENES",
+          "RESULTADO DE EXAMEN"
+        ],
+        "Preparación del paciente": [
+          "INDICACIONES PREVIAS"
+        ],
+        "Procedimiento de toma de muestras": [
+          "PROCEDIMIENTO DE TOMA"
+        ]
+      }
+    },
+    {
+      "id": "isp_ficha_tramite",
+      "tipo": "instructivo_institucional",
+      "laboratorios": [
+        "ISP",
+        "Instituto de Salud Pública de Chile",
+        "Instituto de Salud Pública",
+        "Instituto de Salud Pública de Chile (ISP)",
+        "Laboratorio ISP",
+        "ISP Chile",
+        "Instituto de Salud Pública (ISP)",
+        "ISP - Instituto de Salud Pública de Chile",
+        "ISP - Instituto de Salud Pública",
+        "Instituto de Salud Pública de Chile - ISP"
+      ],
+      "senales_documentales": [
+        "Nombre del trámite",
+        "Detalles",
+        "Tiempo realización"
+      ],
+      "senales_minimas": 2,
+      "etiquetas": {
+        "nombre del tramite": "@titulo",
+        "codigo": "@codigo",
+        "descripcion": "Información clínica",
+        "detalles": "@detalles",
+        "ensayos": "@ensayos",
+        "metodos": "Método de procesamiento",
+        "metodo": "Método de procesamiento",
+        "requisitos previos": "@requisitos",
+        "tipo de muestra": "@muestra",
+        "tipo de muestras": "@muestra",
+        "tipo muestra": "@muestra",
+        "muestra requerida": "@muestra",
+        "muestras requeridas": "@muestra",
+        "muestra requerida y recipiente": "@muestra",
+        "muestra y recipiente": "@muestra",
+        "tipo y volumen de muestra": "@muestra",
+        "material biologico": "@muestra",
+        "tipo de especimen": "@muestra",
+        "especimen": "@muestra",
+        "muestra": "@muestra",
+        "volumen muestra": "@volumen",
+        "volumen de muestra": "@volumen",
+        "volumen minimo": "@volumen",
+        "volumen minimo de muestra": "@volumen",
+        "volumen minimo requerido": "@volumen",
+        "volumen minimo muestra": "@volumen",
+        "volumen requerido": "@volumen",
+        "volumen de la muestra": "@volumen",
+        "cantidad de muestra": "@volumen",
+        "volumen": "@volumen",
+        "recipiente": "@recipiente",
+        "tipo de recipiente": "@recipiente",
+        "recipiente de recoleccion": "@recipiente",
+        "contenedor primario": "@recipiente",
+        "tipo de tubo": "@recipiente",
+        "tubo de recoleccion": "@recipiente",
+        "tubo": "@recipiente",
+        "envase": "@recipiente",
+        "envase de recoleccion": "@recipiente",
+        "recipiente de muestra": "@recipiente",
+        "criterio de aceptacion": "@aceptacion",
+        "criterios de aceptacion": "@aceptacion",
+        "condiciones de almacenamiento y transporte": "@condiciones",
+        "almacenamiento": "@almacenamiento",
+        "transporte": "Condiciones de envío al Laboratorio",
+        "criterio de rechazo": "Criterios de rechazo",
+        "criterios de rechazo": "Criterios de rechazo",
+        "beneficiarios": "@administrativo",
+        "documentos requeridos": "@documentos",
+        "paso a paso como realizar el tramite": "@administrativo",
+        "preparacion de la muestra": "@administrativo",
+        "entrega de la muestra": "@administrativo",
+        "horarios de atencion": "@administrativo",
+        "toma de muestras isp": "@toma_isp",
+        "recepcion de muestras": "Recepción de muestras",
+        "pago de arancel": "@administrativo",
+        "proceso analitico y entrega de resultados": "@administrativo",
+        "tiempo realizacion": "Plazo entrega resultados",
+        "tiempo de realizacion": "Plazo entrega resultados",
+        "plazo de entrega de resultados": "Plazo entrega resultados",
+        "vigencia": "@administrativo",
+        "costo": "@administrativo",
+        "marco legal": "@administrativo",
+        "valor critico": "Valor crítico",
+        "valores criticos": "Valor crítico",
+        "valores de referencia": "Valores de referencia",
+        "intervalos de referencia": "Valores de referencia",
+        "procesamiento de muestras": "Procesamiento de muestras",
+        "preparacion del paciente": "Preparación del paciente",
+        "estabilidad de la muestra": "Estabilidad de la muestra",
+        "informacion clinica": "Información clínica",
+        "procedimiento de toma de muestras": "Procedimiento de toma de muestras",
+        "limite de deteccion": "Límite de detección",
+        "equipamiento utilizado": "Equipamiento utilizado",
+        "test incluidos": "Test incluidos",
+        "rotulacion": "Rotulación"
+      },
+      "motor": "tramite_tabular"
+    },
+    {
+      "id": "sotero_del_rio_manual",
+      "tipo": "instructivo_institucional",
+      "motor": "manual_secciones",
+      "laboratorios": [
+        "Hospital Dr. Sótero del Río",
+        "Hospital Sótero del Río",
+        "Complejo Asistencial Dr. Sótero del Río",
+        "Complejo Asistencial Sótero del Río",
+        "Hospital Doctor Sótero del Río",
+        "Laboratorio Hospital Dr. Sótero del Río",
+        "Laboratorio Clínico Hospital Dr. Sótero del Río",
+        "Hospital Sotero del Rio"
+      ],
+      "senales_documentales": [
+        "codigo examen",
+        "uso preferente de la prueba",
+        "volumen minimo necesario",
+        "horario de recepcion"
+      ],
+      "senales_minimas": 2,
+      "delimitacion": {
+        "codigo": [
+          "Código examen",
+          "Código del examen"
+        ],
+        "fin": [
+          "Actualizaciones"
+        ]
+      },
+      "etiquetas": {
+        "Código examen": "@codigo",
+        "Código del examen": "@codigo",
+        "Código FONASA": "@codigo_fonasa",
+        "Uso preferente de la prueba": "Información clínica",
+        "Información clínica": "Información clínica",
+        "Rangos de referencia": "@rango_general",
+        "Valores de referencia": "Valores de referencia",
+        "Valor de referencia": "Valores de referencia",
+        "Intervalos de referencia": "Valores de referencia",
+        "Método": "Método de procesamiento",
+        "Método utilizado": "Método de procesamiento",
+        "Toma de muestra": "Procedimiento de toma de muestras",
+        "Preparación": "Preparación del paciente",
+        "Preparación del paciente": "Preparación del paciente",
+        "Tipo de muestra": "@muestra",
+        "Tipo de tubo": "@recipiente",
+        "Volumen mínimo necesario": "@volumen",
+        "Rotulación de la muestra": "Rotulación",
+        "Orden médica": "@orden",
+        "Condiciones de envío y traslado": "Condiciones de envío al Laboratorio",
+        "Estabilidad de la muestra": "Estabilidad de la muestra",
+        "Tiempo de entrega de resultados": "Plazo entrega resultados",
+        "Criterios de rechazo": "Criterios de rechazo",
+        "Horario de recepción": "Recepción de muestras",
+        "Consultas": "@ignorar",
+        "Valor de alerta": "Valor crítico",
+        "Valor crítico": "Valor crítico",
+        "Procesamiento de muestras": "Procesamiento de muestras",
+        "Parámetros de desempeño": "@ignorar",
+        "Resultados": "@ignorar",
+        "Referencias": "@ignorar",
+        "Actualizaciones": "@ignorar"
+      },
+      "grupos": {
+        "Muestra requerida y recipiente": [
+          {
+            "campo": "@muestra",
+            "etiqueta": "Tipo de muestra"
+          },
+          {
+            "campo": "@recipiente",
+            "etiqueta": "Tipo de tubo"
+          },
+          {
+            "campo": "@volumen",
+            "etiqueta": "Volumen mínimo necesario"
+          }
+        ],
+        "Recepción de muestras": [
+          {
+            "campo": "Recepción de muestras",
+            "etiqueta": "Horario de recepción"
+          },
+          {
+            "campo": "@orden",
+            "etiqueta": "Orden médica"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lucio_cordova_fichas",
+      "tipo": "instructivo_institucional",
+      "motor": "fichas_tabulares",
+      "laboratorios": [
+        "Hospital Dr. Lucio Córdova",
+        "Hospital Lucio Córdova",
+        "Hospital Doctor Lucio Córdova",
+        "Laboratorio Hospital Dr. Lucio Córdova",
+        "Hospital Dr. Lucio Cordova",
+        "HDLC",
+        "HLC",
+        "Laboratorio Clínico Hospital Dr. Lucio Córdova"
+      ],
+      "lectura_digital_rapida": true,
+      "lectura_tablas_por_trazos": true,
+      "nombres_no_especificos": [
+        "VIH",
+        "HIV",
+        "PCR",
+        "HLA",
+        "CD3",
+        "CD4",
+        "CD8",
+        "Carga viral",
+        "Genotipo"
+      ],
+      "encabezados_tablas": [
+        [
+          "Recepción Laboratorio",
+          "Días de Procesamiento",
+          "Plazo Entrega de Resultados"
+        ],
+        [
+          "Muestra",
+          "Tº Ambiente",
+          "Refrigerada",
+          "Congelada"
+        ],
+        [
+          "Edad",
+          "Linfocitos totales",
+          "Linfocitos T",
+          "Ratio"
+        ]
+      ],
+      "sufijos_nombre_lis": [
+        "HDLC",
+        "HLC",
+        "Hospital Dr. Lucio Córdova",
+        "Hospital Lucio Córdova",
+        "Hospital Doctor Lucio Córdova",
+        "Lucio Córdova",
+        "Laboratorio Hospital Dr. Lucio Córdova",
+        "Laboratorio Clínico Hospital Dr. Lucio Córdova"
+      ],
+      "equivalencias_examenes": [
+        {
+          "titulos_documento": [
+            "Subpoblación Linfocitaria CD4+CD8+CD3+",
+            "Cuantificación de Subpoblaciones Linfocitarias por Citometría de Flujo"
+          ],
+          "nombres_lis": [
+            "Subpoblaciones linfocitarias",
+            "Recuento de subpoblaciones linfocitarias",
+            "CD3 CD4 CD8",
+            "CD4 CD8 CD3",
+            "Recuento CD3 CD4 CD8",
+            "Recuento de linfocitos CD4 CD8 CD3",
+            "Cuantificación CD4 CD8 CD3",
+            "Subpoblaciones linfocitarias CD3 CD4 CD8"
+          ]
+        },
+        {
+          "titulos_documento": [
+            "Carga Viral VIH",
+            "Carga Viral de Viral de la Inmunodeficiencia Huma (VIH)"
+          ],
+          "nombres_lis": [
+            "Carga viral de VIH",
+            "Carga viral de virus de inmunodeficiencia humana",
+            "Carga viral HIV",
+            "VIH carga viral",
+            "HIV carga viral",
+            "Carga viral VIH-1",
+            "Carga viral HIV-1"
+          ]
+        },
+        {
+          "titulos_documento": [
+            "Genotipo de VIH (Test de Resistencia a Antirretrovirales)"
+          ],
+          "nombres_lis": [
+            "Genotipo VIH",
+            "Genotipificación VIH",
+            "Genotipificacion de VIH",
+            "Test de resistencia a antirretrovirales",
+            "Resistencia a antirretrovirales VIH",
+            "Genotipo HIV"
+          ]
+        },
+        {
+          "titulos_documento": [
+            "PCR para HLA-B5701"
+          ],
+          "nombres_lis": [
+            "HLA-B5701",
+            "HLA-B*5701",
+            "HLA-B-5701",
+            "PCR HLA-B*5701",
+            "PCR HLA-B-5701",
+            "HLA B 5701"
+          ]
+        }
+      ],
+      "senales_documentales": [
+        "Ficha técnica",
+        "Nombres del Examen",
+        "Recepción de muestras",
+        "Laboratorio de Microbiología y Medicina Molecular"
+      ],
+      "senales_minimas": 2,
+      "delimitacion": {
+        "titulos": [
+          "Ficha técnica"
+        ]
+      },
+      "etiquetas": {
+        "Nombres del Examen": "@alias",
+        "Nombre del Examen": "@alias",
+        "Recepción de muestras": "Recepción de muestras",
+        "Preparación del Paciente": "Preparación del paciente",
+        "Muestra Requerida": "@muestra",
+        "Tipo de muestra": "@muestra",
+        "Contenedor": "@recipiente",
+        "Recipiente": "@recipiente",
+        "Volumen mínimo": "@volumen",
+        "Estabilidad de la Muestra": "Estabilidad de la muestra",
+        "Condiciones de Envío al Laboratorio": "Condiciones de envío al Laboratorio",
+        "Método Utilizado": "Método de procesamiento",
+        "Intervalo de Referencia": "Valores de referencia",
+        "Intervalos de Referencia": "Valores de referencia",
+        "Valores de Referencia": "Valores de referencia",
+        "Valor de Referencia": "Valores de referencia",
+        "Valor Crítico": "Valor crítico",
+        "Información Clínica": "Información clínica",
+        "Procesamiento de muestras": "Procesamiento de muestras",
+        "Procedimiento de toma de muestras": "Procedimiento de toma de muestras",
+        "Criterios de rechazo": "Criterios de rechazo",
+        "Rotulación": "Rotulación",
+        "Nota": "@notas",
+        "Notas": "@notas",
+        "Referencias": "@ignorar",
+        "Contacto": "@ignorar",
+        "Parámetros de Desempeño": "@ignorar"
+      },
+      "grupos": {
+        "Muestra requerida y recipiente": [
+          {
+            "campo": "@muestra",
+            "etiqueta": "Muestra requerida"
+          },
+          {
+            "campo": "@recipiente",
+            "etiqueta": "Contenedor"
+          },
+          {
+            "campo": "@volumen",
+            "etiqueta": "Volumen mínimo"
+          }
+        ]
+      },
+      "columnas": {
+        "Recepción Laboratorio": "Recepción de muestras",
+        "Recepción de muestras": "Recepción de muestras",
+        "Plazo Entrega de Resultados": "Plazo entrega resultados",
+        "Plazo de Entrega de Resultados": "Plazo entrega resultados",
+        "Días de Procesamiento": "@ignorar"
+      },
+      "notas": {
+        "preparacion": "[^.!?]*(?:ayun[oa]s?|desayuno)[^.!?]*[.!?]?",
+        "procesamiento": "\\b(?:centrifug\\w+|separar el plasma|al[ií]cuot\\w+)\\b",
+        "rotulacion": "[^.!?]*\\brotulad[oa]s?\\b[^.!?]*[.!?]?"
+      }
+    },
+    {
+      "id": "hosmet_anexo_examenes",
+      "tipo": "instructivo_institucional",
+      "motor": "anexo_examenes",
+      "laboratorios": [
+        "Hospital Metropolitano",
+        "Hospital Metropolitano de Santiago",
+        "Hospital Metropolitano Santiago",
+        "Hospital Metropolitano (HOSMET)",
+        "Hospital Metropolitano de Santiago (HOSMET)",
+        "HOSMET",
+        "Laboratorio Clínico Hospital Metropolitano",
+        "Laboratorio Clínico HOSMET",
+        "Hospital Metropolitano - HOSMET"
+      ],
+      "sufijos_nombre_lis": [
+        "HOSMET",
+        "Hospital Metropolitano",
+        "Hospital Metropolitano de Santiago",
+        "Hospital Metropolitano Santiago",
+        "Hospital Metropolitano (HOSMET)",
+        "Hospital Metropolitano de Santiago (HOSMET)",
+        "Laboratorio Clínico Hospital Metropolitano",
+        "Laboratorio Clínico HOSMET"
+      ],
+      "senales_documentales": [
+        "Servicio de Salud Metropolitano Oriente",
+        "Hospital Metropolitano",
+        "MAN-ACRED-APL 1.2",
+        "Manual de toma de muestras",
+        "Exámenes procesados en Laboratorio de Hospital Metropolitano"
+      ],
+      "senales_minimas": 3,
+      "seccion": "Exámenes procesados en Laboratorio de Hospital Metropolitano",
+      "alias_seccion": [
+        "Exámenes procesados en el Laboratorio del Hospital Metropolitano",
+        "Exámenes procesados en el Hospital Metropolitano"
+      ],
+      "limites_seccion": [
+        "\\b(?:examenes|prestaciones) (?:procesados|procesadas|realizados|realizadas) en\\b",
+        "\\b(?:prestaciones|examenes) (?:entregadas|entregados|ofrecidas|ofrecidos) a (?:los )?centros asociados\\b"
+      ],
+      "etiquetas": {},
+      "columnas": {
+        "Examen": "examen",
+        "Tipo de muestra": "muestra",
+        "Contenedor primario": "recipiente",
+        "Volumen mínimo": "volumen",
+        "Transporte (Hacia Laboratorio)": "transporte",
+        "Conservación (Laboratorio)": "conservacion",
+        "Observaciones": "observaciones",
+        "Preparación del paciente": "preparacion"
+      },
+      "equivalencias_examenes": [
+        {
+          "nombre_documento": "Adenosin deaminasa (ADA)",
+          "nombres_lis": [
+            "Adenosina deaminasa",
+            "Adenosina desaminasa",
+            "Adenosindeaminasa",
+            "Adenosindeaminasa (ADA)",
+            "Adenosina deaminasa (ADA)"
+          ]
+        },
+        {
+          "nombre_documento": "Lactato deshigrogenasa (LDH)",
+          "nombres_lis": [
+            "Lactato deshidrogenasa",
+            "Lactato deshidrogenasa (LDH)",
+            "Deshidrogenasa láctica"
+          ]
+        },
+        {
+          "nombre_documento": "Clearence de Creatinina",
+          "nombres_lis": [
+            "Clearance de Creatinina",
+            "Depuración de Creatinina"
+          ]
+        },
+        {
+          "nombre_documento": "Hemoglobina Glicada",
+          "nombres_lis": [
+            "Hemoglobina glicosilada",
+            "Hemoglobina glucosilada",
+            "HbA1c",
+            "Hemoglobina glicada (HbA1c)"
+          ]
+        },
+        {
+          "nombre_documento": "Índice Proteininuria/Creatininuria",
+          "nombres_lis": [
+            "Índice proteinuria/creatininuria"
+          ]
+        },
+        {
+          "nombre_documento": "Fosfatasas Alcalinas",
+          "nombres_lis": [
+            "Fosfatasa alcalina"
+          ]
+        }
+      ],
+      "observaciones": {
+        "procesamiento": "Procesamiento de muestras",
+        "muestra": "Muestra requerida y recipiente",
+        "procedimiento": "Procedimiento de toma de muestras"
+      }
+    },
+    {
+      "id": "inca_anexo_optico",
+      "tipo": "instructivo_institucional",
+      "motor": "anexo_optico",
+      "laboratorios": [
+        "Instituto de Neurocirugía Dr. Alfonso Asenjo (INCA)",
+        "Instituto de Neurocirugía Dr. Alfonso Asenjo",
+        "Instituto de Neurocirugía Asenjo",
+        "Instituto de Neurocirugía",
+        "INCA"
+      ],
+      "sufijos_nombre_lis": [
+        "INCA",
+        "Instituto de Neurocirugía Dr. Alfonso Asenjo",
+        "Instituto de Neurocirugía Asenjo",
+        "Instituto de Neurocirugía Dr. Alfonso Asenjo (INCA)"
+      ],
+      "senales_documentales": [
+        "Instituto de Neurocirugía Asenjo",
+        "Instituto de Neurocirugía Dr. Alfonso Asenjo",
+        "Manual toma de muestras",
+        "Unidad de Laboratorio"
+      ],
+      "senales_minimas": 2,
+      "edicion_optica": {
+        "version": "5",
+        "anio": "2023",
+        "paginas_pdf": 60,
+        "paginas_anexo": [
+          28,
+          34
+        ],
+        "titulo_anexo": "Requerimientos de los exámenes de laboratorio",
+        "columnas": 7,
+        "marcas_institucion": [
+          "Instituto de Neurocirugía Asenjo",
+          "Instituto de Neurocirugía Dr. Alfonso Asenjo"
+        ]
+      },
+      "etiquetas": {},
+      "ejecutor_propio": [
+        "Laboratorio INCA",
+        "INCA Laboratorio",
+        "Laboratorio de Bioquímica INCA",
+        "Laboratorio INCA Lablink Infinity"
+      ],
+      "columnas": {
+        "Examen": "examen",
+        "Muestra": "muestra",
+        "Conservación y traslado": "conservacion_traslado",
+        "Días de procesamiento": "procesamiento",
+        "Preparación del paciente": "preparacion",
+        "Plazo de entrega resultados": "plazo",
+        "Laboratorio que ejecuta el examen - Vía de resultados": "ejecutor"
+      },
+      "equivalencias_examenes": [
+        {
+          "nombre_documento": "Clearence de Creatinina",
+          "nombres_lis": [
+            "Clearance de creatinina",
+            "Depuración de creatinina"
+          ]
+        },
+        {
+          "nombre_documento": "Nitrogeno Ureico Sanguineo",
+          "nombres_lis": [
+            "BUN",
+            "Nitrógeno ureico en sangre",
+            "Uremia"
+          ]
+        },
+        {
+          "nombre_documento": "Recuentos Hematológicos, Fórmula Leucocitaria y Hemograma completo",
+          "nombres_lis": [
+            "Hemograma completo",
+            "Hemograma",
+            "Fórmula leucocitaria"
+          ]
+        },
+        {
+          "nombre_documento": "Tiempo de Protrombina (PT)",
+          "nombres_lis": [
+            "TP",
+            "Protrombina"
+          ]
+        },
+        {
+          "nombre_documento": "Glucosa",
+          "nombres_lis": [
+            "Glicemia",
+            "Glucemia"
+          ]
+        },
+        {
+          "nombre_documento": "GGT",
+          "nombres_lis": [
+            "Gamma glutamil transferasa",
+            "Gamma glutamil transpeptidasa",
+            "Gama glutamil transpeptidasa",
+            "Gama glutamil transferasa",
+            "Gamaglutamiltransferasa"
+          ]
+        },
+        {
+          "nombre_documento": "GOT",
+          "nombres_lis": [
+            "AST",
+            "GOT (AST)",
+            "Aspartato aminotransferasa",
+            "Transaminasa glutamico oxalacetica"
+          ]
+        },
+        {
+          "nombre_documento": "GPT",
+          "nombres_lis": [
+            "ALT",
+            "GPT (ALT)",
+            "Alanina aminotransferasa",
+            "Transaminasa glutamico piruvica"
+          ]
+        },
+        {
+          "nombre_documento": "LDH",
+          "nombres_lis": [
+            "Lactato deshidrogenasa",
+            "Deshidrogenasa lactica"
+          ]
+        },
+        {
+          "nombre_documento": "VHS",
+          "nombres_lis": [
+            "Velocidad de eritrosedimentacion",
+            "Velocidad de sedimentacion globular",
+            "VSG"
+          ]
+        },
+        {
+          "nombre_documento": "Tiempo de Tromboplastina parcial activada (TTPA)",
+          "nombres_lis": [
+            "TTPA",
+            "TTPK",
+            "Tiempo de tromboplastina parcial activada"
+          ]
+        },
+        {
+          "nombre_documento": "Bilirubina Total y Directa",
+          "nombres_lis": [
+            "Bilirrubina total",
+            "Bilirrubina directa",
+            "Bilirrubina total y directa"
+          ]
+        },
+        {
+          "nombre_documento": "Proteina C Reactiva",
+          "nombres_lis": [
+            "Proteina C reactiva cuantitativa",
+            "Proteina C reactiva (PCR)"
+          ]
+        },
+        {
+          "nombre_documento": "Test rápido de antigeno para Covid-19",
+          "nombres_lis": [
+            "Test rapido de antigeno SARS-CoV-2",
+            "Antigeno COVID-19",
+            "Test de antigeno COVID-19"
+          ]
+        },
+        {
+          "nombre_documento": "Litio",
+          "nombres_lis": [
+            "Litio EXT",
+            "Litio nivel plas",
+            "Litio nivel plasm",
+            "Litio nivel plasmatico",
+            "Niveles plasmaticos de Litio"
+          ]
+        }
+      ],
+      "prestaciones_agrupadas": {
+        "marcadores_documentales": [
+          "Niveles plasmáticos",
+          "Nivel plasmático"
+        ],
+        "calificadores_lis": [
+          "Nivel plas",
+          "Nivel plasm",
+          "Nivel plasmatico",
+          "Niveles plasmaticos",
+          "Nivel plasma",
+          "Niveles plasmaticos de",
+          "Nivel plasmatico de"
+        ],
+        "miembros": [
+          {
+            "nombre": "Primidona"
+          },
+          {
+            "nombre": "Fenobarbital",
+            "nombres_lis": [
+              "Fenobarital"
+            ]
+          },
+          {
+            "nombre": "Fenitoína"
+          },
+          {
+            "nombre": "Carbamazepina",
+            "rotulos_documentales": [
+              "Carbamazepi na"
+            ]
+          },
+          {
+            "nombre": "Ácido valproico",
+            "nombres_lis": [
+              "Ac valproico",
+              "Acido valproico",
+              "Valproico"
+            ]
+          },
+          {
+            "nombre": "Oxcarbazepina",
+            "nombres_lis": [
+              "Oxcarbazepina (Trileptal)",
+              "Trileptal"
+            ]
+          },
+          {
+            "nombre": "Lamotrigina"
+          },
+          {
+            "nombre": "Levetiracetam"
+          },
+          {
+            "nombre": "Vancomicina"
+          }
+        ],
+        "rotulos_individuales_verificados": [
+          "Litio"
+        ]
+      }
+    },
+    {
+      "id": "int_anexo_examenes",
+      "tipo": "instructivo_institucional",
+      "motor": "anexo_examenes",
+      "laboratorios": [
+        "Instituto Nacional del Tórax",
+        "Instituto Nacional del Torax",
+        "Instituto Nacional del Tórax (INT)",
+        "INT",
+        "Laboratorio Instituto Nacional del Tórax",
+        "Hospital del Tórax",
+        "Tórax",
+        "Hospital del Tórax (HTX)",
+        "HTX"
+      ],
+      "sufijos_nombre_lis": [
+        "INT",
+        "Instituto Nacional del Tórax",
+        "Instituto Nacional del Tórax (INT)",
+        "Tórax",
+        "Hospital del Tórax",
+        "HTX"
+      ],
+      "senales_documentales": [
+        "Instituto Nacional del Tórax",
+        "Manual de toma de muestras en pacientes hospitalizados y ambulatorios"
+      ],
+      "senales_minimas": 2,
+      "etiquetas": {},
+      "formatos_columnas": [
+        {
+          "titulos": [
+            "Examen",
+            "Condiciones de la muestra",
+            "Preparación del paciente",
+            "Contenedor",
+            "Tiempo de respuesta",
+            "Traslado y conservación",
+            "Observaciones"
+          ],
+          "campos": [
+            "examen",
+            "muestra",
+            "preparacion",
+            "recipiente",
+            "plazo",
+            "traslado_conservacion",
+            "observaciones"
+          ]
+        },
+        {
+          "titulos": [
+            "Examen",
+            "Tipo muestra",
+            "Envase",
+            "Requisitos del paciente",
+            "Transporte y almacenamiento",
+            "Tiempo de respuesta"
+          ],
+          "campos": [
+            "examen",
+            "muestra",
+            "recipiente",
+            "preparacion",
+            "traslado_conservacion",
+            "plazo"
+          ]
+        },
+        {
+          "titulos": [
+            "Examen",
+            "Tipo muestra",
+            "Envase",
+            "Requisitos del paciente",
+            "Transporte y almacenamiento",
+            "Resultado normal"
+          ],
+          "campos": [
+            "examen",
+            "muestra",
+            "recipiente",
+            "preparacion",
+            "traslado_conservacion",
+            "resultado_o_plazo"
+          ]
+        },
+        {
+          "titulos": [
+            "Examen",
+            "Preparación del paciente",
+            "Tiempo de respuesta",
+            "Conservación y traslado",
+            "Observaciones"
+          ],
+          "campos": [
+            "examen",
+            "preparacion",
+            "plazo",
+            "traslado_conservacion",
+            "observaciones"
+          ]
+        }
+      ],
+      "inicio_catalogo": "Los exámenes procesados dentro del Laboratorio del INT",
+      "fin_catalogo": "sólo se derivarán y/o gestionará la derivación",
+      "version_catalogo": "01",
+      "paginas_catalogo": 29,
+      "continuaciones": {
+        "4": {
+          "nombre": "Creatinina en orina o Creatinuria en orina de 24 horas",
+          "modo": "unir"
+        },
+        "6": {
+          "nombre": "Fósforo",
+          "modo": "unir"
+        },
+        "9": {
+          "nombre": "pH Urinario",
+          "modo": "unir"
+        },
+        "15": {
+          "nombre": "TSH",
+          "modo": "unir"
+        },
+        "18": {
+          "nombre": "CULTIVO CORRIENTE",
+          "modo": "unir"
+        },
+        "19": {
+          "nombre": "CULTIVO CORRIENTE",
+          "modo": "fila"
+        },
+        "20": {
+          "nombre": "CULTIVO ANAEROBIO",
+          "modo": "fila"
+        },
+        "24": {
+          "nombre": "PCR Pneumocystis jirovecii",
+          "modo": "unir"
+        },
+        "25": {
+          "nombre": "Investigación bacteriológica de Tuberculosis (de acuerdo a la norma técnica 2022): ● Reacción de polimerasa en cadena para el complejo M.",
+          "modo": "titulo",
+          "inicio_titulo": "Tuberculosis y el Gen rpo b ● Cultivo de micobacterias"
+        },
+        "26": {
+          "nombre": "Control de tratamiento",
+          "modo": "fila"
+        },
+        "28": {
+          "nombre": "Crioaglutininas",
+          "modo": "unir"
+        }
+      },
+      "equivalencias_examenes": [
+        {
+          "nombre_documento": "Adenosindeaminasa (ADA)",
+          "nombres_lis": [
+            "ADA",
+            "Adenosina deaminasa",
+            "Adenosina desaminasa",
+            "Adenosindeaminasa"
+          ]
+        },
+        {
+          "nombre_documento": "IgG para Citomegalovirus",
+          "nombres_lis": [
+            "Citomegalovirus IgG",
+            "CMV IgG",
+            "AC Citomegalovirus IgG",
+            "Anticuerpos IgG Citomegalovirus"
+          ]
+        },
+        {
+          "nombre_documento": "Pro BNP",
+          "nombres_lis": [
+            "ProBNP"
+          ]
+        },
+        {
+          "nombre_documento": "PCR Pneumocystis jirovecii",
+          "nombres_lis": [
+            "Pneumocystis jirovecii PCR",
+            "PCR Pneumocystis jiroveci",
+            "Pneumocystis jirovecii",
+            "PCR P jirovecii"
+          ]
+        },
+        {
+          "nombre_documento": "Filmarray de pneumonia",
+          "nombres_lis": [
+            "Filmarray pneumonia",
+            "Filmarray neumonía",
+            "Panel neumonía Filmarray"
+          ]
+        },
+        {
+          "nombre_documento": "Antígeno Urinario para pneumococo y legionella",
+          "nombres_lis": [
+            "Antígeno urinario neumococo",
+            "Antígeno urinario legionella",
+            "Antígeno neumococo en orina",
+            "Antígeno legionella en orina",
+            "Antígeno urinario pneumococo"
+          ]
+        },
+        {
+          "nombre_documento": "Alfa 1 Antitripsina",
+          "nombres_lis": [
+            "Alfa-1-antitripsina",
+            "A1AT"
+          ]
+        },
+        {
+          "nombre_documento": "Antígeno GDH y toxina A&B de Clostridioides difficile",
+          "nombres_lis": [
+            "GDH y toxina A B Clostridium difficile",
+            "Clostridium difficile GDH y toxina",
+            "Clostridioides difficile GDH y toxina A B"
+          ]
+        },
+        {
+          "nombre_documento": "Deshidrogenasa Láctica (LDH)",
+          "nombres_lis": [
+            "Lactato deshidrogenasa",
+            "LDH"
+          ]
+        },
+        {
+          "nombre_documento": "Hemoglobina glicada",
+          "nombres_lis": [
+            "HbA1c",
+            "Hemoglobina glicosilada",
+            "Hemoglobina glucosilada"
+          ]
+        },
+        {
+          "nombre_documento": "Clearence de Creatinina (Orina 24 horas)",
+          "nombres_lis": [
+            "Clearance creatinina",
+            "Clearence creatinina",
+            "Depuración de creatinina"
+          ]
+        },
+        {
+          "nombre_documento": "Inmunoglobulinas IgG, IgA ,IgM",
+          "nombres_lis": [
+            "Inmunoglobulina IgG",
+            "Inmunoglobulina IgA",
+            "Inmunoglobulina IgM",
+            "IgG total",
+            "IgA total",
+            "IgM total",
+            "INMUNOGLOBULINAS (IGA+IGM+IGG)",
+            "INMUNOGLOBULINAS IgG",
+            "INMUNOGLOBULINAS IgM"
+          ]
+        },
+        {
+          "nombre_documento": "Complemento C3 y C4",
+          "nombres_lis": [
+            "Complemento C3",
+            "Complemento C4"
+          ]
+        },
+        {
+          "nombre_documento": "Bilirrubina Directa y Bilirrubina Total",
+          "nombres_lis": [
+            "Bilirrubina Directa",
+            "Bilirrubina Total"
+          ]
+        },
+        {
+          "nombre_documento": "Transaminasa Oxalacética (GOT)/ Transaminasa Pirúvica (GPT)",
+          "nombres_lis": [
+            "GOT",
+            "GPT",
+            "AST",
+            "ALT",
+            "Transaminasa GOT",
+            "Transaminasa GPT"
+          ]
+        },
+        {
+          "nombre_documento": "PCR SARS CoV-2 / Influenza A/B",
+          "nombres_lis": [
+            "PCR SARS CoV-2 Influenza A B",
+            "PCR SARS CoV-2 Flu",
+            "PCR SARS CoV-2 FLU A B"
+          ]
+        },
+        {
+          "nombre_documento": "Prueba de Tuberculina (PPD)",
+          "nombres_lis": [
+            "PPD",
+            "Tuberculina"
+          ]
+        },
+        {
+          "nombre_documento": "Proteína C Reactiva (PCR)",
+          "nombres_lis": [
+            "Proteína C Reactiva"
+          ]
+        },
+        {
+          "nombre_documento": "Nitrógeno Ureico/urea en sangre",
+          "nombres_lis": [
+            "BUN",
+            "Uremia",
+            "Nitrógeno ureico en sangre"
+          ]
+        },
+        {
+          "nombre_documento": "Niveles de Vancomicina",
+          "nombres_lis": [
+            "Vancomicina nivel plasmático",
+            "Vancomicina nivel plas",
+            "Nivel plasmático de vancomicina"
+          ]
+        },
+        {
+          "nombre_documento": "Investigación bacteriológica de Tuberculosis (de acuerdo a la norma técnica 2022): ● Reacción de polimerasa en cadena para el complejo M. Tuberculosis y el Gen rpo b ● Cultivo de micobacterias",
+          "nombres_lis": [
+            "PCR complejo TBC",
+            "PCR tuberculosis",
+            "PCR complejo tuberculosis",
+            "GeneXpert ultra",
+            "Cultivo de micobacterias",
+            "Cultivo micobacterias",
+            "Investigación bacteriológica tuberculosis"
+          ]
+        },
+        {
+          "nombre_documento": "Recuento y fórmula lavado broncoalveolar",
+          "nombres_lis": [
+            "LBA RCTO Y FORM. DIFERENCIAL"
+          ]
+        },
+        {
+          "nombre_documento": "Grupo ABO/RhD",
+          "nombres_lis": [
+            "GRUPO SANGUINEO Y RH"
+          ]
+        },
+        {
+          "nombre_documento": "Inmunoglobulina E (IgE total)",
+          "nombres_lis": [
+            "INMUNOGLOBULINAS IgE TOTAL"
+          ]
+        },
+        {
+          "nombre_documento": "Coombs Directo (CD)",
+          "nombres_lis": [
+            "TEST DE COOMBS DIRECTO"
+          ]
+        },
+        {
+          "nombre_documento": "Coombs Indirecto (CI)",
+          "nombres_lis": [
+            "TEST DE COOMBS INDIRECTO"
+          ]
+        },
+        {
+          "nombre_documento": "HISOPADO INGUINO RECTAL para estudio carbapenemasas",
+          "nombres_lis": [
+            "ESTUDIO PORTACION KPC",
+            "VIGILANCIA CARBAPENEMASAS"
+          ]
+        },
+        {
+          "nombre_documento": "PANEL VIRAL POR PCR: Influenza A, Influenza B, VRS, Metaneumovirus, Adenovirus, Parainfluenza, Rhinovirus y SARS CoV-2",
+          "nombres_lis": [
+            "PANEL VIRUS RESP MOLECULAR",
+            "PANEL VIRAL POR PCR",
+            "PANEL VIRAL RESPIRATORIO",
+            "PANEL VIRUS RESPIRATORIOS MOLECULAR"
+          ]
+        },
+        {
+          "nombre_documento": "Investigación bacteriológica de Tuberculosis (de acuerdo a la norma técnica 2022): ● Reacción de polimerasa en cadena para el complejo M. Tuberculosis y el Gen rpo b ● Cultivo de micobacterias",
+          "nombres_lis": [
+            "ESTUDIO TBC EN ESPECTORACION",
+            "ESTUDIO TBC EN EXPECTORACION"
+          ]
+        },
+        {
+          "nombre_documento": "Investigación bacteriológica de Tuberculosis (de acuerdo a la norma técnica 2022): ● Reacción de polimerasa en cadena para el complejo M. Tuberculosis y el Gen rpo b ● Cultivo de micobacterias",
+          "nombres_lis": [
+            "ESTUDIO TBC EN ORINA"
+          ]
+        },
+        {
+          "nombre_documento": "Investigación bacteriológica de Tuberculosis (de acuerdo a la norma técnica 2022): ● Reacción de polimerasa en cadena para el complejo M. Tuberculosis y el Gen rpo b ● Cultivo de micobacterias",
+          "nombres_lis": [
+            "ESTUDIO TBC EN LIQUIDOS Y SEC.",
+            "ESTUDIO TBC EN LIQUIDOS Y SECRECIONES"
+          ]
+        }
+      ],
+      "seleccion_muestras": [
+        {
+          "nombre_documento": "Investigación bacteriológica de Tuberculosis (de acuerdo a la norma técnica 2022): ● Reacción de polimerasa en cadena para el complejo M. Tuberculosis y el Gen rpo b ● Cultivo de micobacterias",
+          "nombres_lis": [
+            "ESTUDIO TBC EN ESPECTORACION",
+            "ESTUDIO TBC EN EXPECTORACION"
+          ],
+          "muestras": [
+            "Expectoración (2)"
+          ]
+        },
+        {
+          "nombre_documento": "Investigación bacteriológica de Tuberculosis (de acuerdo a la norma técnica 2022): ● Reacción de polimerasa en cadena para el complejo M. Tuberculosis y el Gen rpo b ● Cultivo de micobacterias",
+          "nombres_lis": [
+            "ESTUDIO TBC EN ORINA"
+          ],
+          "muestras": [
+            "Orina"
+          ]
+        },
+        {
+          "nombre_documento": "Investigación bacteriológica de Tuberculosis (de acuerdo a la norma técnica 2022): ● Reacción de polimerasa en cadena para el complejo M. Tuberculosis y el Gen rpo b ● Cultivo de micobacterias",
+          "nombres_lis": [
+            "ESTUDIO TBC EN LIQUIDOS Y SEC.",
+            "ESTUDIO TBC EN LIQUIDOS Y SECRECIONES"
+          ],
+          "muestras": [
+            "Líquidos (excepto orina)",
+            "Secreciones y tejidos"
+          ]
+        }
+      ],
+      "calificadores_protegidos": [
+        "ped",
+        "pediatrico",
+        "pediatrica",
+        "ninos",
+        "ninas",
+        "neonato",
+        "neonatal",
+        "hds",
+        "hosmet",
+        "hcm",
+        "salv",
+        "isp",
+        "redlab",
+        "inca",
+        "hdlc",
+        "hlc",
+        "uc",
+        "igg",
+        "igm",
+        "iga",
+        "ige",
+        "libre",
+        "total",
+        "directa",
+        "indirecta",
+        "orina",
+        "sangre",
+        "24",
+        "influenza",
+        "anaerobio",
+        "aerobio",
+        "control",
+        "viral",
+        "c3",
+        "c4",
+        "t3",
+        "t4"
+      ]
+    }
+  ]
+}
