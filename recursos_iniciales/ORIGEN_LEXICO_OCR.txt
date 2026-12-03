@@ -1,6 +1,0 @@
-Diccionario auxiliar para separación conservadora de palabras OCR.
-Extraído y filtrado del componente de palabras de spa.traineddata de Tesseract (tessdata_fast).
-Fuente: https://github.com/tesseract-ocr/tessdata_fast
-Copyright 1988-1995 Hewlett Packard Company; 2006-2022 Google Inc.
-Licencia: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
-La segmentación se utiliza únicamente en la modalidad Óptica.
