@@ -262,15 +262,15 @@ def extraer_valores_referencia(texto: str) -> str:
 
 def extraer_campos_bioquimica(texto: str) -> dict[str, str]:
     """Devuelve los cuatro campos técnicos y «Características» como clínica."""
+    clinica = extraer_informacion_clinica(texto)
     texto = limpiar_membretes_bioquimica(texto)
     extractores = {
-        "Información clínica": extraer_informacion_clinica,
         "Estabilidad de la muestra": extraer_estabilidad,
         "Límite de detección": extraer_limite_deteccion,
         "Método de procesamiento": extraer_metodo,
         "Valores de referencia": extraer_valores_referencia,
     }
-    resultados = {}
+    resultados = {"Información clínica": clinica} if clinica else {}
     for campo, funcion in extractores.items():
         valor = funcion(texto)
         if valor:
@@ -351,65 +351,244 @@ def limpiar_membretes_bioquimica(texto: str) -> str:
     return "\n".join(salida)
 
 
-def _eliminar_referencias_al_final(linea: str) -> str:
-    # Solo citas al final de una oración o coma final: no modificar
-    # concentraciones, valores de laboratorio, modelos ni superíndices de unidad.
-    linea = re.sub(r"(?<=\.)[\s\u202f]*[⁰¹²³⁴⁵⁶⁷⁸⁹]+\s*$", "", linea)
-    linea = re.sub(r"(?<=\.)[\s\u202f]+\d{1,2}(?:[\s,]+\d{1,2})*\s*$", "", linea)
-    return linea.strip()
+# BIO-05: lectura independiente de la seccion clinica.
+_SUP_DIGITOS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+_SUP_TRAD = str.maketrans('0123456789', _SUP_DIGITOS)
+_CITA_TITULO = rf'(?:[{_SUP_DIGITOS}]+|\d{{1,3}}|\[\s*\d{{1,3}}(?:\s*[,;–-]\s*\d{{1,3}})*\s*\])'
+_CITAS_TITULO = rf'(?:\s*{_CITA_TITULO}(?:\s*[,;–-]\s*{_CITA_TITULO})*)?'
+_INICIO_CLINICO = re.compile(rf'^caracter[ií]sticas{_CITAS_TITULO}\s*(?:[:：]\s*(.*))?$', re.I)
+_FIN_CLINICO = re.compile(
+    r'^(?:uso previsto|indicaciones de uso|fundamento(?: de la prueba)?|'
+    r'principio(?: de la prueba| de la reacci[oó]n| del (?:test|ensayo|m[eé]todo)| de ensayo)?|'
+    r'm[eé]todo(?: de procesamiento| anal[ií]tico)?|metodolog[ií]a|t[eé]cnica anal[ií]tica|'
+    r'reactivos?(?:\s*[-–:]\s*soluciones de trabajo)?|soluciones de trabajo|'
+    r'preparaci[oó]n de (?:los )?reactivos|material(?:es)? (?:suministrados?|requeridos?)(?:\s*\(no suministrados?\))?|'
+    r'medidas de precauci[oó]n(?: y advertencias)?|precauciones(?: y advertencias)?|advertencias?|'
+    r'(?:recogida|recolecci[oó]n|obtenci[oó]n|toma) y preparaci[oó]n de (?:las? )?muestras?|'
+    r'tipo de muestra|muestras?|muestra requerida y recipiente|preparaci[oó]n (?:de la muestra|del paciente)|'
+    r'conservaci[oó]n y estabilidad(?: de (?:los reactivos|la muestra))?|estabilidad(?: de la muestra)?|'
+    r'calibraci[oó]n|control de calidad|(?:ejecuci[oó]n|realizaci[oó]n) (?:de la prueba|del (?:test|ensayo))|'
+    r'c[aá]lculo(?: de (?:los )?resultados)?|interpretaci[oó]n de resultados|'
+    r'l[ií]mites e intervalos|l[ií]mites? de detecci[oó]n|intervalo de medici[oó]n|'
+    r'valores (?:te[oó]ricos|de referencia|normales)|intervalos? de referencia|'
+    r'limitaciones(?: (?:e|y) interferencias| del an[aá]lisis(?:\s*[-–:]\s*interferencias)?)?|'
+    r'datos espec[ií]ficos (?:del|de) funcionamiento|caracter[ií]sticas (?:de funcionamiento|anal[ií]ticas)|'
+    r'precisi[oó]n|informaci[oó]n adicional|referencias?(?: bibliogr[aá]ficas?)?|bibliograf[ií]a|'
+    r's[ií]mbolos|registro de cambios|historial de cambios)'
+    + _CITAS_TITULO + r'\s*(?::.*)?$', re.I)
+_VINETA_CLINICA = re.compile(r'^(?:[•●▪◦∙‣–—-]\s*|(?:\d{1,3}|[a-zA-Z])[.)]\s+)')
+_CODIGO_EDITORIAL_CLINICA = re.compile(
+    r'(?i)^(?:ms[_-]?\d{7,}[a-z0-9._-]*|\d{9,}(?:\s*[Vv]\s*\d+(?:[.,]\d+)*)?(?:\s+(?:espa[nñ]ol|english))?)$')
+_MARCA_EDITORIAL_CLINICA = re.compile(
+    r'(?i)^(?:espa[nñ]ol|english|roche diagnostics(?:\s+[\w.-]+)?|cobas[®™]?|'
+    r'(?:p[aá]gina|page)\s*\d+(?:\s*(?:de|/|of)\s*\d+)?|'
+    r'\d{1,3}\s*(?:de|/)\s*\d{1,3}|(?:20\d{2}[-/]\d{1,2}|\d{1,2}[-/]20\d{2})\s*,?\s*[Vv](?:ersi[oó]n)?\s*\d+(?:[.,]\d+)*(?:\s+espa[nñ]ol)?)$')
+
+
+def limpiar_citas_clinicas(texto: str) -> str:
+    """Retira citas tipograficas, no exponentes, cargas, formulas ni cifras sueltas."""
+    s = str(texto or '')
+    def quitar(m):
+        antes = m.string[:m.start()]
+        despues = m.string[m.end():]
+        # Una carga ionica termina en signo elevado (Ca²⁺); una potencia
+        # empieza en base numerica o unidad inequívoca (10⁶, cm³).
+        if despues.startswith(('⁺', '⁻')) or antes.endswith(('^', '⁺', '⁻')):
+            return m.group(0)
+        if re.search(r'(?<![\w])(?:cm|mm|dm|km|m|µm|μm|nm|x|y|z|s|L|l)$', antes):
+            return m.group(0)
+        if re.search(r'(?<![A-Za-zÁÉÍÓÚáéíóú0-9])\d+(?:[.,]\d+)?$', antes):
+            return m.group(0)
+        return ''
+    s = re.sub(rf'[{_SUP_DIGITOS}]+(?:[ \t]*[,;–-][ \t]*[{_SUP_DIGITOS}]+)*', quitar, s)
+    # Referencias aplanadas inequívocas por posicion junto a la puntuacion.
+    s = re.sub(r'\[\s*\d{1,3}(?:\s*[,;–-]\s*\d{1,3})*\s*\]', '', s)
+    s = re.sub(r'(?<=[A-Za-zÁÉÍÓÚÜÑáéíóúüñ)\]])\.\d{1,3}(?:[,–-]\d{1,3})*(?=\s|$)', '.', s)
+    s = re.sub(r'(?<=[.)]) +\d{1,2}(?:\s*[,;]\s*\d{1,2})*[ \t]*$', '', s, flags=re.M)
+    # No inferir que un numero al final de un nombre de analito es una cita.
+    s = re.sub(r'[ \t]+([.,;:])', r'\1', s)
+    s = re.sub(r'(?m)^[ \t]*[,;][ \t]*(?=[A-Za-zÁÉÍÓÚÑáéíóúñ])', '', s)
+    return s.strip()
+
+
+def _inicio_clinico(linea):
+    return _INICIO_CLINICO.fullmatch(linea.strip())
+
+
+def _fin_clinico(linea):
+    return bool(_FIN_CLINICO.fullmatch(linea.strip()) or
+                _TITULOS_FIN_CARACTERISTICAS.fullmatch(linea.strip()))
+
+
+def _limpiar_clinica_lineas(texto):
+    # Mantener el limpiador existente y añadir solamente reglas de metadatos
+    # editoriales a este campo; no cambiar BIO-01 a BIO-04.
+    lineas = limpiar_membretes_bioquimica(texto).splitlines()
+    salida = []
+    for linea in lineas:
+        s = linea.strip()
+        if (_CODIGO_EDITORIAL_CLINICA.fullmatch(s) or _MARCA_EDITORIAL_CLINICA.fullmatch(s)
+                or re.fullmatch(r'(?:referencia|ref\.)\s*\d{1,3}', s, re.I)
+                or re.fullmatch(r'https?://\S+|www\.\S+', s, re.I)):
+            continue
+        salida.append(linea)
+    return salida
 
 
 def extraer_informacion_clinica(texto: str) -> str:
-    """Devuelve el contenido del apartado «Características» sin resumirlo.
-
-    El comienzo y el final se delimitan por títulos del documento; no utiliza
-    «Uso previsto», «Fundamento», «Introducción» o «Utilidad clínica» como
-    sustitutos en Bioquímica. Si falta «Características», deja el campo vacío.
-    """
-    lineas = limpiar_membretes_bioquimica(texto).split("\n")
+    """Solo el contenido de Caracteristicas, sin sustituir por otros apartados."""
+    lineas = _limpiar_clinica_lineas(texto)
     for idx, linea in enumerate(lineas):
-        inicio = re.fullmatch(r"\s*caracter[ií]sticas\s*(?:[:：]\s*(.*))?\s*", linea, re.I)
+        inicio = _inicio_clinico(linea)
         if not inicio:
             continue
-        contenido = []
-        if inicio.group(1) and inicio.group(1).strip():
-            contenido.append(inicio.group(1).strip())
-        for siguiente in lineas[idx + 1:]:
+        contenido = [inicio.group(1)] if inicio.group(1) else []
+        for siguiente in lineas[idx+1:]:
             s = siguiente.strip()
-            if _TITULOS_FIN_CARACTERISTICAS.fullmatch(s) or re.fullmatch(
-                r"caracter[ií]sticas\s*:?", s, re.I
-            ):
+            if _fin_clinico(s) or _inicio_clinico(s):
                 break
-            if not s:
-                if contenido and contenido[-1] != "":
-                    contenido.append("")
+            if s and re.fullmatch(rf'[{_SUP_DIGITOS}]+(?:\s*[,;–-]\s*[{_SUP_DIGITOS}]+)*', s):
                 continue
-            if re.fullmatch(r"(?:referencia|ref\.)\s*\d{1,3}", s, re.I):
-                continue
-            contenido.append(_eliminar_referencias_al_final(s))
-            if sum(len(x) for x in contenido) > 15000:
-                # Documentos mal delimitados no deben llenar toda la ficha.
-                return ""
-        # Los bloques de PyMuPDF pueden partir una oración por el ancho de la
-        # página. Unir esas líneas sin condensar ni resumir el contenido; las
-        # oraciones completas y los párrafos se mantienen separados.
+            contenido.append(s)
+        # Unir solamente renglones de continuacion; conservar listas, blancos
+        # y parrafos separados por el lector geometrico.
         parrafos = []
         for fragmento in contenido:
+            fragmento = limpiar_citas_clinicas(fragmento)
             if not fragmento:
-                if parrafos and parrafos[-1] != "":
-                    parrafos.append("")
+                if parrafos and parrafos[-1]:
+                    parrafos.append('')
                 continue
-            if not parrafos or parrafos[-1] == "":
+            if (not parrafos or not parrafos[-1] or _VINETA_CLINICA.match(fragmento)
+                    or (re.search(r'[.!?]$', parrafos[-1]) and re.match(r'^[A-ZÁÉÍÓÚÜÑ]', fragmento))):
                 parrafos.append(fragmento)
-            elif re.search(r"[.!?]$", parrafos[-1]) and re.match(
-                    r"^[A-ZÁÉÍÓÚÜÑ]", fragmento):
-                parrafos.append(fragmento)
+            elif re.fullmatch(r'[•●▪◦∙‣–—-]', parrafos[-1]):
+                parrafos[-1] += ' ' + fragmento
             else:
-                parrafos[-1] += " " + fragmento
-        resultado = "\n".join(parrafos).strip()
-        if resultado and len(resultado) >= 30:
+                parrafos[-1] += ' ' + fragmento
+        resultado = '\n'.join(parrafos).strip()
+        if resultado and re.search(r'[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]', resultado):
             return resultado
-    return ""
+    return ''
+
+
+def _lineas_clinicas_pdf(pagina):
+    import fitz
+    registros = []
+    for b in pagina.get_text('dict').get('blocks', []):
+        for l in b.get('lines', []):
+            spans = [s for s in l.get('spans', []) if s.get('text', '').strip()]
+            if not spans:
+                continue
+            piezas = []
+            for s in spans:
+                t = s['text']
+                if s.get('flags', 0) & fitz.TEXT_FONT_SUPERSCRIPT:
+                    t = re.sub(r'\d+', lambda m: m.group().translate(_SUP_TRAD), t)
+                piezas.append(t)
+            texto = ''.join(piezas).strip()
+            # Un titulo destacado y su texto en una misma linea, sin dos puntos.
+            # No se divide un parrafo normal que empiece con una palabra similar.
+            if len(piezas) > 1 and spans[0].get('flags', 0) & fitz.TEXT_FONT_BOLD:
+                rotulo = piezas[0].strip()
+                if (_inicio_clinico(rotulo) or _fin_clinico(rotulo)) and not (
+                        _inicio_clinico(texto) or _fin_clinico(texto)):
+                    # Conservar citas que pertenecen al titulo y no al cuerpo.
+                    resto = ''.join(piezas[1:]).strip()
+                    if re.search(r'[A-Za-zÁÉÍÓÚáéíóú]', resto):
+                        texto = rotulo + ': ' + resto
+            x0,y0,x1,y1 = l['bbox']
+            registros.append((x0,y0,x1,y1,texto,b.get('number',0),max(s.get('size',0) for s in spans)))
+    return registros
+
+
+def _orden_clinico(registros, ancho):
+    """Dos columnas de prosa: izquierda completa, luego derecha.
+
+    Exige evidencia en ambas mitades, un canal sin texto y solapamiento
+    vertical. Los formularios etiqueta/valor no se consideran dos columnas.
+    """
+    def clave(r): return (round(r[1]/3),r[0],r[1])
+    for fraccion in (.50,.48,.52,.46,.54):
+        corte = ancho*fraccion
+        izq = [r for r in registros if r[2] <= corte]
+        der = [r for r in registros if r[0] >= corte]
+        puente = [r for r in registros if r[0] < corte < r[2]]
+        def prosa(rs):
+            return [r for r in rs if len(r[4]) >= 28 and r[2]-r[0]>=ancho*.18]
+        a,b = prosa(izq),prosa(der)
+        if len(a)<2 or len(b)<2:
+            continue
+        if min(max(r[3] for r in a),max(r[3] for r in b)) - max(min(r[1] for r in a),min(r[1] for r in b)) < 12:
+            continue
+        # Las lineas que atraviesan el canal son titulos o bandas completas,
+        # no filas de prosa entremezcladas en medio de ambas columnas.
+        if len(prosa(puente)) > max(2, (len(a)+len(b))//5):
+            continue
+        salida=[]; pendientes=izq+der
+        for p in sorted(puente,key=clave):
+            antes=[r for r in pendientes if r[1]<p[1]-2]
+            salida.extend(sorted((r for r in antes if r[2]<=corte),key=clave))
+            salida.extend(sorted((r for r in antes if r[0]>=corte),key=clave))
+            pendientes=[r for r in pendientes if r not in antes]
+            salida.append(p)
+        salida.extend(sorted((r for r in pendientes if r[2]<=corte),key=clave))
+        salida.extend(sorted((r for r in pendientes if r[0]>=corte),key=clave))
+        return salida
+    return sorted(registros,key=clave)
+
+
+def extraer_informacion_clinica_pdf(pdf_bytes, rango_paginas=None):
+    """Lee solo BIO-05 desde geometria nativa. None: usar texto OCR existente.
+
+    No se modifica el texto utilizado por otros campos o por bibliografia.
+    """
+    if not pdf_bytes:
+        return None
+    import fitz
+    try:
+        with fitz.open(stream=pdf_bytes,filetype='pdf') as doc:
+            desde,hasta = rango_paginas or (1,len(doc))
+            if not 1<=desde<=hasta<=len(doc):
+                return None
+            paginas=[]
+            for n in range(desde-1,hasta):
+                p=doc[n]; rs=_lineas_clinicas_pdf(p)
+                if sum(len(r[4]) for r in rs)<45:
+                    # No reemplazar una lectura optica por texto nativo parcial.
+                    return None
+                paginas.append((p.rect.width,p.rect.height,rs))
+            # Identificar cabeceras/pies repetidos SOLO en margenes de pagina.
+            # Los titulos de seccion nunca se eliminan por repeticion.
+            marginales={}
+            for i,(_,alto,rs) in enumerate(paginas):
+                for r in rs:
+                    t=r[4]; zona='sup' if r[1]<alto*.14 else 'inf' if r[3]>alto*.94 else ''
+                    if zona and len(t)<=100 and not (_inicio_clinico(t) or _fin_clinico(t)):
+                        if not re.search(r'[.!?]$',t) or _CODIGO_EDITORIAL_CLINICA.fullmatch(t):
+                            marginales.setdefault((zona,_norm(t)),set()).add(i)
+            salida=[]
+            for ancho,alto,rs in paginas:
+                buenos=[]
+                codigos=[r for r in rs if r[1]<alto*.16 and _CODIGO_EDITORIAL_CLINICA.fullmatch(r[4])]
+                for r in rs:
+                    t=r[4]; zona='sup' if r[1]<alto*.14 else 'inf' if r[3]>alto*.94 else ''
+                    if not (_inicio_clinico(t) or _fin_clinico(t)):
+                        if zona and (len(marginales.get((zona,_norm(t)),()))>=2 or
+                                     _CODIGO_EDITORIAL_CLINICA.fullmatch(t) or _MARCA_EDITORIAL_CLINICA.fullmatch(t)):
+                            continue
+                        if r[1]<alto*.19 and any(0<=r[1]-c[1]<=55 for c in codigos) and r[6]>=15 and len(t)<=85 and not re.search(r'[.!?]$',t):
+                            continue
+                    buenos.append(r)
+                anterior=None
+                for r in _orden_clinico(buenos,ancho):
+                    if anterior and r[5]!=anterior[5] and r[1]-anterior[3]>max(3,r[6]*.35):
+                        salida.append('')
+                    salida.append(r[4]); anterior=r
+                # Un cambio de pagina no implica cambio de parrafo.
+            return extraer_informacion_clinica('\n'.join(salida))
+    except (RuntimeError,ValueError,TypeError,AttributeError):
+        return None
 
 
 # Configuración y validación independientes de Bioquímica.
@@ -450,10 +629,10 @@ def es_alias_bioquimica(field_aliases):
             FIELD_ALIASES_BIOQUIMICA["Valores de referencia"]
     )
 
-def completar_campos(texto, datos, field_aliases):
+def completar_campos(texto, datos, field_aliases, pdf_bytes=None, rango_paginas=None):
     """Prioriza medidas explícitas de la metódica, sin cambiar fuentes institucionales.
 
-    Solo actúa en los cuatro campos BIO-01 a BIO-04. Las elecciones del
+    Solo actúa en BIO-01 a BIO-05. Las elecciones del
     usuario y los datos institucionales se aplican después, según su prioridad.
     """
     if not es_alias_bioquimica(field_aliases):
@@ -464,4 +643,10 @@ def completar_campos(texto, datos, field_aliases):
     # No conservar un valor obtenido de otro encabezado por un extractor general.
     resultado.pop("Información clínica", None)
     resultado.update(campos_bio)
+    if pdf_bytes:
+        clinica = extraer_informacion_clinica_pdf(pdf_bytes, rango_paginas)
+        if clinica is not None:
+            resultado.pop("Información clínica", None)
+            if clinica:
+                resultado["Información clínica"] = clinica
     return resultado

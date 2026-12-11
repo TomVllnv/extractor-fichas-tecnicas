@@ -6,6 +6,7 @@ escribe en SQLite. La confirmación de guardado continúa a cargo de app.py.
 
 import io
 from openpyxl import load_workbook
+from estructura_fichas import asegurar_campos_ficha, clave_campo, valor_campo
 
 
 def omitir_documento(estado, indice, total, nombre):
@@ -77,11 +78,11 @@ def resumen_actualizacion(bytes_anterior, bytes_nuevo, examenes, campos,
     def leer_hoja(hoja):
         if hoja is None:
             return {}
-        return {normalizar(campo): texto(valor)
+        return {clave_campo(campo, normalizar): texto(valor)
                 for campo, valor in hoja.iter_rows(min_col=1, max_col=2, values_only=True)
                 if campo is not None and normalizar(campo)}
 
-    claves = tuple(dict.fromkeys(normalizar(campo) for campo in campos))
+    claves = tuple(dict.fromkeys(clave_campo(campo, normalizar) for campo in campos))
     resumen = {"examenes": [], "campos_actualizados": 0, "campos_pendientes": 0}
     if not examenes:
         return resumen
@@ -177,8 +178,7 @@ def _ficha_guardado(libro, examen, normalizar, *, identidad=None):
         return None
     objetivo = normalizar(identidad or examen)
     por_lis = [h for h in libro.worksheets
-               if normalizar(h.cell(2, 1).value) == normalizar('Nombre LIS')
-               and normalizar(h.cell(2, 2).value) == objetivo]
+               if normalizar(valor_campo(h, 'Nombre LIS', normalizar)) == objetivo]
     if len(por_lis) > 1:
         raise ValueError(f'Identidad LIS duplicada: {examen}.')
     if por_lis:
@@ -188,7 +188,7 @@ def _ficha_guardado(libro, examen, normalizar, *, identidad=None):
         raise ValueError(f'Título de hoja ambiguo: {examen}.')
     if por_titulo:
         hoja = por_titulo[0]
-        lis = hoja.cell(2, 2).value if normalizar(hoja.cell(2, 1).value) == normalizar('Nombre LIS') else None
+        lis = valor_campo(hoja, 'Nombre LIS', normalizar)
         if identidad and lis and normalizar(lis) != objetivo:
             # No confundir hojas con títulos truncados iguales.
             return None
@@ -201,7 +201,7 @@ def _campos_guardado(hoja, normalizar):
     if hoja is not None:
         for fila in range(1, hoja.max_row + 1):
             etiqueta = hoja.cell(fila, 1).value
-            clave = normalizar(etiqueta)
+            clave = clave_campo(etiqueta, normalizar)
             if not clave:
                 continue
             if clave in campos:
@@ -242,7 +242,7 @@ def plan_guardado_fichas(base, propuesta, vigente, examenes, campos, *, normaliz
         anterior, nuevo, actual = abrir(base), abrir(propuesta), abrir(vigente)
         resumen = {'examenes': [], 'campos_actualizados': 0, 'campos_pendientes': 0}
         diferencias, planes, vistas = [], [], set()
-        claves = set(normalizar(c) for c in campos)
+        claves = set(clave_campo(c, normalizar) for c in campos)
         pendientes = {'', 'por confirmar', 'pendiente', 'pendiente de confirmación con centro derivador'}
         for examen in examenes:
             hoja = _ficha_guardado(nuevo, examen, normalizar)
@@ -251,7 +251,7 @@ def plan_guardado_fichas(base, propuesta, vigente, examenes, campos, *, normaliz
             if hoja.title in vistas:
                 continue
             vistas.add(hoja.title)
-            identidad = (hoja.cell(2, 2).value if normalizar(hoja.cell(2, 1).value) == normalizar('Nombre LIS') else None) or examen
+            identidad = valor_campo(hoja, 'Nombre LIS', normalizar) or examen
             hoja_base = _ficha_guardado(anterior, examen, normalizar, identidad=identidad)
             hoja_vigente = _ficha_guardado(actual, examen, normalizar, identidad=identidad)
             b = _campos_guardado(hoja_base, normalizar)
@@ -262,7 +262,12 @@ def plan_guardado_fichas(base, propuesta, vigente, examenes, campos, *, normaliz
             for clave, (etiqueta, celda) in n.items():
                 vieja = b.get(clave, (None, None))[1]
                 previa = v.get(clave, (None, None))[1]
-                local = hoja_vigente is None or _valor_guardado(vieja) != _valor_guardado(celda)
+                # Una fila nueva vacía es una ampliación de estructura, no un
+                # borrado. Si otra sesión ya completó ese campo, conservarlo.
+                solo_estructura = clave not in b and _valor_guardado(celda) is None
+                local = (hoja_vigente is None or
+                         (clave not in v if solo_estructura else
+                          _valor_guardado(vieja) != _valor_guardado(celda)))
                 if local:
                     modificados.append(clave)
                 resultado = celda if local else previa
@@ -272,7 +277,7 @@ def plan_guardado_fichas(base, propuesta, vigente, examenes, campos, *, normaliz
                         resumen['campos_pendientes'] += 1
                     elif antes != despues:
                         resumen['campos_actualizados'] += 1
-                if local and _valor_guardado(previa) != _valor_guardado(resultado):
+                if local and (clave not in v or _valor_guardado(previa) != _valor_guardado(resultado)):
                     diferencias.append({'Campo': (f'{examen} · {etiqueta}' if len(examenes) > 1 else etiqueta),
                         'Tipo de cambio': ('Campo nuevo incorporado' if not antes else 'Campo eliminado / borrado' if not despues else 'Información modificada'),
                         'Valor anterior': antes or '(Vacío)', 'Valor nuevo': despues or '(Vacío)'})
@@ -338,14 +343,16 @@ def aplicar_plan_guardado(vigente, propuesta, plan, *, normalizar):
             destino = actual[item['vigente']]
             origen_campos = _campos_guardado(origen, normalizar)
             destino_campos = _campos_guardado(destino, normalizar)
+            campos_nuevos = {clave for clave in item['campos'] if clave not in destino_campos}
+            asegurar_campos_ficha(destino,
+                [etiqueta for etiqueta, _ in origen_campos.values()],
+                requeridos=[origen_campos[clave][0] for clave in campos_nuevos])
+            destino_campos = _campos_guardado(destino, normalizar)
             for clave in item['campos']:
                 etiqueta, celda = origen_campos[clave]
-                if clave not in destino_campos:
-                    fila = destino.max_row + 1
-                    _copiar_celda_guardado(origen.cell(celda.row, 1), destino.cell(fila, 1))
-                    d = destino.cell(fila, 2)
-                else:
-                    d = destino_campos[clave][1]
+                d = destino_campos[clave][1]
+                if clave in campos_nuevos:
+                    _copiar_celda_guardado(origen.cell(celda.row, 1), destino.cell(d.row, 1))
                 _copiar_celda_guardado(celda, d)
                 destino.row_dimensions[d.row].height = origen.row_dimensions[celda.row].height
                 # No reducir el ancho de otras filas de la ficha vigente.

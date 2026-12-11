@@ -547,10 +547,11 @@ def obtener_nombre_plantilla_area_db(area):
 
 def nombres_hojas_plantilla(area, excel_bytes):
     """Valida el Excel ANTES de escribir y devuelve los nombres de examen."""
+    from estructura_fichas import valor_campo
     wb = load_workbook(io.BytesIO(excel_bytes), read_only=True, data_only=True)
     try:
         if area in ("Derivados", "Hormonas e inmunidad"):
-            hojas = [str(ws.cell(2, 2).value or ws.title).strip() for ws in wb.worksheets]
+            hojas = [str(valor_campo(ws, 'Nombre LIS') or ws.title).strip() for ws in wb.worksheets]
         else:
             hojas = list(wb.sheetnames)
         hojas = sorted(set(h for h in hojas if h), key=clave_orden_alfabetico)
@@ -662,6 +663,7 @@ def guardar_plantilla_area_db(area, excel_bytes, nombre_archivo=None, conexion=N
 
 def cargar_examenes_por_area():
     """Carga los exámenes de cada área desde la BD; de estar vacía, consulta las plantillas cargadas."""
+    from estructura_fichas import valor_campo
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     resultado = {area: [] for area in AREA_CONFIG}
@@ -682,7 +684,7 @@ def cargar_examenes_por_area():
                 try:
                     wb = load_workbook(io.BytesIO(b_bytes), read_only=True, data_only=True)
                     if area in ("Derivados", "Hormonas e inmunidad"):
-                        resultado[area] = [str(ws.cell(2, 2).value or ws.title).strip()
+                        resultado[area] = [str(valor_campo(ws, 'Nombre LIS') or ws.title).strip()
                                            for ws in wb.worksheets]
                     else:
                         resultado[area] = list(wb.sheetnames)
@@ -1053,11 +1055,12 @@ def titulo_hoja_para_examen(wb, nombre):
 
 def buscar_hoja_por_examen(wb, nombre):
     """Localiza una ficha por su nombre completo LIS, aunque su hoja esté abreviada."""
+    from estructura_fichas import valor_campo
     if nombre in wb.sheetnames:
         return wb[nombre]
     buscado = norm(nombre)
     for hoja in wb.worksheets:
-        if norm(hoja.cell(2, 2).value) == buscado:
+        if norm(valor_campo(hoja, 'Nombre LIS')) == buscado:
             return hoja
     return None
 
@@ -1216,7 +1219,7 @@ def quitar_citas_superindices(texto):
     return s.strip()
 
 
-def _propuestas_comparables_procedencia(valores):
+def _propuestas_comparables_procedencia(valores, clinica_bio=False):
     """Propuestas en el formato visible tras la limpieza normal de SIGIP.
 
     No cambia las propuestas originales usadas para comparar discrepancias:
@@ -1226,6 +1229,7 @@ def _propuestas_comparables_procedencia(valores):
     excepciones = {"Código", "Nombre LIS", "Laboratorio de procesamiento",
                    "Actualizado por", "Autorizado por", "Test incluidos"}
     return {campo: (valor if campo in excepciones or not isinstance(valor, str)
+                    else bio.limpiar_citas_clinicas(valor) if clinica_bio and campo == "Información clínica"
                     else quitar_citas_superindices(valor))
             for campo, valor in (valores or {}).items()}
 
@@ -1628,9 +1632,9 @@ def completar_campos_micro_hormonas(texto, datos, field_aliases):
     return datos
 
 
-def completar_campos_bioquimica(texto, datos, field_aliases):
+def completar_campos_bioquimica(texto, datos, field_aliases, pdf_bytes=None, rango_paginas=None):
     """Delega las reglas clínicas BIO al módulo especializado."""
-    return bio.completar_campos(texto, datos, field_aliases)
+    return bio.completar_campos(texto, datos, field_aliases, pdf_bytes, rango_paginas)
 
 
 def extraer_valores_teoricos_hematologia(texto):
@@ -1774,22 +1778,15 @@ def infer_name_code(text, data):
 
 
 def apply_to_sheet(ws, data):
-    rows = {}
-    for r in range(1, ws.max_row + 1):
-        label = str(ws.cell(r, 1).value or '').strip()
-        if label:
-            rows[norm(label)] = r
+    from estructura_fichas import asegurar_campos_ficha, clave_campo, filas_campos
+    from extraccion_compartida import FIELD_ALIASES_BASE
+    asegurar_campos_ficha(ws, FIELD_ALIASES_BASE, requeridos=data)
+    rows = filas_campos(ws, unicos=data)
     updates = []
     for field, value in data.items():
-        if not value or str(value).strip().casefold() in ["nan", "none", "null"]:
+        if value is None or str(value).strip().casefold() in ["", "nan", "none", "null"]:
             continue
-        target = field
-        r = rows.get(norm(target))
-        if r is None:
-            for existing, rr in rows.items():
-                if existing == norm(target) or norm(target) in existing or existing in norm(target):
-                    r = rr
-                    break
+        r = rows.get(clave_campo(field))
         if r:
             old = ws.cell(r, 2).value
             celda_destino = ws.cell(r, 2)
@@ -1802,6 +1799,7 @@ def apply_to_sheet(ws, data):
 
 
 def crear_hoja_examen(wb, nombre_examen, field_aliases=None):
+    from estructura_fichas import asegurar_campos_ficha
     if field_aliases is None:
         field_aliases = FIELD_ALIASES_BASE
     ok, mensaje = nombre_examen_valido(nombre_examen)
@@ -1809,6 +1807,7 @@ def crear_hoja_examen(wb, nombre_examen, field_aliases=None):
         raise ValueError(mensaje)
     existente = buscar_hoja_por_examen(wb, nombre_examen)
     if existente is not None:
+        asegurar_campos_ficha(existente, field_aliases)
         return existente
     ws = wb.create_sheet(title=titulo_hoja_para_examen(wb, nombre_examen))
     for fila, campo in enumerate(field_aliases, start=1):
@@ -1854,7 +1853,8 @@ def consolidar_documentos_pdf(documentos, field_aliases, nombre_examen,
                                texto_busqueda, parse_labeled_text(texto_busqueda, field_aliases, nombre_examen))))
         if not (es_derivado and seleccion_derivados.tipo == 'instructivo_perfil'):
             if "completar_campos_bioquimica" in globals():
-                encontrados = completar_campos_bioquimica(texto_busqueda, encontrados, field_aliases)
+                encontrados = completar_campos_bioquimica(texto_busqueda, encontrados, field_aliases,
+                                                          pdf_bytes=contenido)
             if "completar_campos_micro_hormonas" in globals():
                 encontrados = completar_campos_micro_hormonas(texto_busqueda, encontrados, field_aliases)
         if (field_aliases is globals().get("FIELD_ALIASES_DERIVADOS") or field_aliases == globals().get("FIELD_ALIASES_DERIVADOS")):
@@ -1965,6 +1965,7 @@ def process(uploaded_bytes, filename, template_bytes, centro='', nombre_examen='
     # comprobaciones y reutiliza el módulo ya cargado por la aplicación.
     import manuales_procedimiento as mp
     import formato_tablas as fmt
+    from estructura_fichas import asegurar_campos_ficha, clave_campo, filas_campos
     campos_solo_manual = ("Recepción de muestras", "Procesamiento de muestras", "Valor crítico")
     if field_aliases is None:
         field_aliases = FIELD_ALIASES_BASE
@@ -2013,8 +2014,9 @@ def process(uploaded_bytes, filename, template_bytes, centro='', nombre_examen='
 
     # Si la interfaz ya presentó y resolvió las propuestas, no reinterpretar
     # el PDF ni sobrescribir las decisiones del encargado en esta etapa.
-    if datos_pdf_preextraidos is None and "completar_campos_bioquimica" in globals():
-        data = completar_campos_bioquimica(text, data, field_aliases)
+    if (datos_pdf_preextraidos is None and not documentos_adicionales
+            and "completar_campos_bioquimica" in globals()):
+        data = completar_campos_bioquimica(text, data, field_aliases, pdf_bytes=uploaded_bytes)
     if datos_pdf_preextraidos is None and "completar_campos_micro_hormonas" in globals():
         data = completar_campos_micro_hormonas(text, data, field_aliases)
 
@@ -2047,7 +2049,15 @@ def process(uploaded_bytes, filename, template_bytes, centro='', nombre_examen='
     if manual_digital and not (perfil_derivados and (datos_pdf_preextraidos is not None
             or documentos_adicionales or (locals().get('seleccion_derivados') is not None
                 and seleccion_derivados.manual_delimitado))):
-        data = mp.completar_homologos_manual_digital(text, data)
+        if es_alias_bioquimica(field_aliases):
+            clinica_bio_original = data.get("Información clínica")
+            data = mp.completar_homologos_manual_digital(text, data)
+            if clinica_bio_original:
+                data["Información clínica"] = clinica_bio_original
+            else:
+                data.pop("Información clínica", None)
+        else:
+            data = mp.completar_homologos_manual_digital(text, data)
     manuales_permitidos = (set(fd.CAMPOS_CONTROLADOS) if
                           (manual_procedimiento or (field_aliases is globals().get("FIELD_ALIASES_DERIVADOS") or field_aliases == globals().get("FIELD_ALIASES_DERIVADOS"))) else
                           {'Muestra requerida y recipiente'}
@@ -2084,7 +2094,9 @@ def process(uploaded_bytes, filename, template_bytes, centro='', nombre_examen='
         if (isinstance(valor, str) and campo not in
                 {"Código", "Nombre LIS", "Laboratorio de procesamiento",
                  "Actualizado por", "Autorizado por", "Test incluidos"}):
-            data[campo] = quitar_citas_superindices(valor)
+            data[campo] = (bio.limpiar_citas_clinicas(valor)
+                           if campo == "Información clínica" and es_alias_bioquimica(field_aliases)
+                           else quitar_citas_superindices(valor))
 
     ZONA_HORARIA = ZoneInfo("America/Santiago")
     fecha_actual = datetime.now(ZONA_HORARIA).strftime('%d/%m/%Y %H:%M')
@@ -2114,15 +2126,14 @@ def process(uploaded_bytes, filename, template_bytes, centro='', nombre_examen='
     elif len(wb.sheetnames) == 1 and norm(wb.sheetnames[0]) in ['sheet', 'sheet1', 'hoja1', 'hoja 1']:
         ws = wb.active
         ws.title = titulo_hoja_para_examen(wb, nombre_examen.strip())
-        for fila, campo in enumerate(field_aliases, start=1):
-            ws.cell(row=fila, column=1, value=campo)
-            ws.cell(row=fila, column=2, value=nombre_examen.strip() if norm(campo) == norm("Nombre LIS") else "")
         score, reason = 1.0, 'Ficha renombrada desde el examen seleccionado'
     else:
         ws = crear_hoja_examen(wb, nombre_examen, field_aliases)
         score, reason = 1.0, 'Ficha nueva creada desde el examen seleccionado'
 
-    normalizar_etiquetas_ficha(ws)
+    # Una ficha antigua puede tener 21 campos o conservar filas adicionales.
+    # Insertar los faltantes desplaza su contenido completo y conserva etiquetas.
+    asegurar_campos_ficha(ws, field_aliases)
 
     if manual_procedimiento or manual_digital or (field_aliases is globals().get("FIELD_ALIASES_DERIVADOS") or field_aliases == globals().get("FIELD_ALIASES_DERIVADOS")):
         # No alterar ningún valor previamente validado en una ficha. Las
@@ -2140,17 +2151,14 @@ def process(uploaded_bytes, filename, template_bytes, centro='', nombre_examen='
                 or campo in datos_documentales}
         data.update(candidatos_pdf)
 
-    # Fuentes institucionales propuestas para este análisis. Los datos antiguos
-    # permanecen como base de comparación, sin aparecer como recién encontrados.
-    for fila in range(1, ws.max_row + 1):
-        etiqueta = str(ws.cell(fila, 1).value or "").strip()
-        # Los campos controlados se calculan en el análisis actual y no deben
-        # trasladarse desde una extracción histórica sin un nuevo origen.
-        if etiqueta in fd.CAMPOS_CONTROLADOS:
-            ws.cell(fila, 2).value = None
+    # Los campos no encontrados siguen fuera de `data` y de las propuestas,
+    # pero su contenido histórico no se borra al ampliar la estructura.
     updates = apply_to_sheet(ws, data)
 
-    filas = {norm(str(ws.cell(r, 1).value or '')): r for r in range(1, ws.max_row + 1)}
+    filas = filas_campos(ws, norm)
+    filas_actualizadas = {filas[clave_campo(campo, norm)] for campo, valor in data.items()
+                         if clave_campo(campo, norm) in filas and valor is not None
+                         and str(valor).strip().casefold() not in ('', 'nan', 'none', 'null')}
     for campo, val in [
         ('Nombre LIS', nombre_examen.strip()),
         ('Laboratorio de procesamiento', (centro or '').strip()),
@@ -2158,7 +2166,7 @@ def process(uploaded_bytes, filename, template_bytes, centro='', nombre_examen='
         ('Autorizado por', (autorizado_por or '').strip()),
         ('Fecha actualización', fecha_actual),
     ]:
-        if norm(campo) in filas:
+        if norm(campo) in filas and val:
             celda = ws.cell(filas[norm(campo)], 2)
             if not (manual_procedimiento and celda.value is not None
                     and str(celda.value).strip()):
@@ -2171,18 +2179,21 @@ def process(uploaded_bytes, filename, template_bytes, centro='', nombre_examen='
     # Las viñetas documentales ya fueron reconstruidas al consultar SQLite.
     # Su formato multilineal nunca debe pasar de nuevo por limpieza genérica.
     campos_con_vinetas = {
-        norm(campo) for campo, valor in (datos_sobrescribir or {}).items()
+        clave_campo(campo, norm) for campo, valor in (datos_sobrescribir or {}).items()
         if isinstance(valor, str) and any(
             linea.lstrip().startswith(("• ", "● ", "▪ ", "◦ ", "∙ "))
             for linea in valor.splitlines()
         )
     }
-    for row in ws.iter_rows():
-        for cell in row:
+    for fila_actualizada in filas_actualizadas:
+        for cell in (ws.cell(fila_actualizada, 2),):
             if cell.value is not None and isinstance(cell.value, str):
-                etiqueta = norm(ws.cell(cell.row, 1).value) if cell.column == 2 else ""
+                etiqueta = clave_campo(ws.cell(cell.row, 1).value, norm) if cell.column == 2 else ""
                 if etiqueta in campos_con_vinetas:
                     cell.value = cell.value.replace("\r\n", "\n").replace("\r", "\n")
+                elif etiqueta == norm("Información clínica") and es_alias_bioquimica(field_aliases):
+                    # BIO-05 ya limpio citas y membretes sin alterar las formulas.
+                    cell.value = bio.limpiar_citas_clinicas(cell.value)
                 else:
                     cell.value = limpiar_valor_excel(cell.value, nombre_examen)
             # Evita que una indicación que empieza por "=" genere <f> en XML.
@@ -2209,30 +2220,27 @@ def process(uploaded_bytes, filename, template_bytes, centro='', nombre_examen='
     return out.getvalue(), data, nombre_examen, score, reason, method, text
 
 
-def actualizar_campo_excel(excel_bytes, nombre_examen, campo, valor):
+def actualizar_campo_excel(excel_bytes, nombre_examen, campo, valor, clinica_bio=False):
     """Actualiza un único campo de la ficha sin modificar las demás hojas."""
+    from estructura_fichas import asegurar_campos_ficha, clave_campo, filas_campos
     wb = load_workbook(io.BytesIO(excel_bytes), rich_text=True)
     ws = buscar_hoja_por_examen(wb, nombre_examen)
     if ws is None:
         raise ValueError("No se encontró la hoja del examen seleccionado.")
-    for fila in range(1, ws.max_row + 1):
-        if norm(str(ws.cell(fila, 1).value or "")) == norm(campo):
-            ws.cell(fila, 2).value = limpiar_valor_excel(valor, nombre_examen)
-            ws.cell(fila, 2).data_type = "s"
-            break
-    else:
+    fila = filas_campos(ws, unicos=[campo]).get(clave_campo(campo))
+    if fila is None:
         # Las plantillas antiguas pueden no incluir todos los campos del área.
         # Solo se permite añadir un campo reconocido en la configuración actual.
         area_actual = st.session_state.get("area_resultado", st.session_state.get("area_activa"))
         campos_validos = get_field_aliases(area_actual)
-        if not any(norm(c) == norm(campo) for c in campos_validos):
+        if not any(clave_campo(c) == clave_campo(campo) for c in campos_validos):
             raise ValueError(f"El campo '{campo}' no está configurado para el área seleccionada.")
-        fila = ws.max_row + 1
-        ws.cell(fila, 1).value = campo
-        ws.cell(fila, 2).value = limpiar_valor_excel(valor, nombre_examen)
-        ws.cell(fila, 2).data_type = "s"
-        ws.cell(fila, 2).alignment = Alignment(vertical='top', wrap_text=True)
-        ajustar_ancho_columnas(ws)
+        asegurar_campos_ficha(ws, campos_validos, requeridos=[campo])
+        fila = filas_campos(ws)[clave_campo(campo)]
+    ws.cell(fila, 2).value = (str(valor or "") if clinica_bio and norm(campo) == norm("Información clínica")
+                             else limpiar_valor_excel(valor, nombre_examen))
+    ws.cell(fila, 2).data_type = "s"
+    ws.cell(fila, 2).alignment = Alignment(vertical='top', wrap_text=True)
     ajustar_ancho_columnas(ws)
     for fila in range(1, ws.max_row + 1):
         ajustar_alto_fila_con_listas(ws, fila)
@@ -2256,7 +2264,8 @@ def aplicar_formato_normas_excel(excel_bytes, nombre_examen, origen_campos):
     # «Rotulacion» sin tilde, aunque el campo institucional sea «Rotulación».
     # Comparar el nombre normalizado, pero usar el nombre canónico para
     # recuperar los subtítulos y aplicar las negritas del documento.
-    campos = {norm(campo): campo for campo, fuente in (origen_campos or {}).items()
+    from estructura_fichas import clave_campo
+    campos = {clave_campo(campo, norm): campo for campo, fuente in (origen_campos or {}).items()
               if fuente == "Normas Generales de Toma de Muestras"}
     if not campos:
         return excel_bytes
@@ -2266,7 +2275,7 @@ def aplicar_formato_normas_excel(excel_bytes, nombre_examen, origen_campos):
         return excel_bytes
     for fila in range(1, hoja.max_row + 1):
         nombre_plantilla = str(hoja.cell(fila, 1).value or "").strip()
-        campo = campos.get(norm(nombre_plantilla))
+        campo = campos.get(clave_campo(nombre_plantilla, norm))
         if campo and hoja.cell(fila, 2).value:
             limpio = fd.limpiar_formato_normas(campo, hoja.cell(fila, 2).value)
             hoja.cell(fila, 2).value = texto_normas_con_negritas(campo, limpio)
@@ -2281,22 +2290,22 @@ def aplicar_formato_normas_excel(excel_bytes, nombre_examen, origen_campos):
 
 
 def aplicar_ediciones_a_excel(excel_bytes, edited_df, nombre_examen, campos_forzar=None):
+    from estructura_fichas import asegurar_campos_ficha, clave_campo, filas_campos
+    from extraccion_compartida import FIELD_ALIASES_BASE
     wb = load_workbook(io.BytesIO(excel_bytes), rich_text=True)
 
     ws = buscar_hoja_por_examen(wb, nombre_examen)
     # Una discrepancia validada es una decisión explícita aunque su estado
     # figure como «Encontrado», no «Modificado por usuario».
-    forzados = {norm(campo) for campo in (campos_forzar or ())}
+    forzados = {clave_campo(campo, norm) for campo in (campos_forzar or ())}
     modificado = False
     if ws is not None:
-        filas = {}
-        for r in range(1, ws.max_row + 1):
-            val = str(ws.cell(r, 1).value or '').strip()
-            if val:
-                filas[norm(val)] = r
+        modificado = bool(asegurar_campos_ficha(ws, FIELD_ALIASES_BASE,
+                                             requeridos=edited_df['Campo']))
+        filas = filas_campos(ws, norm, unicos=edited_df['Campo'])
 
         for _, row_data in edited_df.iterrows():
-            campo_norm = norm(row_data["Campo"])
+            campo_norm = clave_campo(row_data["Campo"], norm)
             val_raw = row_data["Información extraída"]
             if pd.isna(val_raw) or val_raw is None:
                 val_editado = ""
@@ -2313,8 +2322,7 @@ def aplicar_ediciones_a_excel(excel_bytes, edited_df, nombre_examen, campos_forz
                 # enriquecidas a prosa durante un rerun de Streamlit.
                 # El borrado deliberado sí se aplica al quedar el texto vacío.
                 if (campo_norm not in forzados
-                        and estado_tabla and estado_tabla != "Modificado por usuario"
-                        and val_editado):
+                        and estado_tabla and estado_tabla != "Modificado por usuario"):
                     continue
                 # Si el texto no cambió, conservar intactos los fragmentos
                 # enriquecidos (negritas APA y títulos de Normas generales).
@@ -2380,7 +2388,8 @@ def respetar_campos_no_seleccionados(excel_nuevo, excel_anterior, nombre_examen,
     Se hace sobre una copia al descargar o confirmar en SQLite: el resultado
     editable conserva todos los valores propuestos por si se vuelve a marcar.
     """
-    excluidos = {norm(campo) for campo, marcar in (seleccion or {}).items()
+    from estructura_fichas import clave_campo
+    excluidos = {clave_campo(campo, norm) for campo, marcar in (seleccion or {}).items()
                  if not campo_marcado_para_actualizar(marcar)}
     # La confirmación externa es un valor de la ficha consolidada, no un
     # hallazgo documental. Los siete campos internos siguen sin marcador escrito.
@@ -2403,11 +2412,11 @@ def respetar_campos_no_seleccionados(excel_nuevo, excel_anterior, nombre_examen,
         hoja_anterior = buscar_hoja_por_examen(libro_anterior, nombre_examen)
     origen = {}
     if hoja_anterior is not None:
-        origen = {norm(str(hoja_anterior.cell(r, 1).value or '')): hoja_anterior.cell(r, 2)
+        origen = {clave_campo(hoja_anterior.cell(r, 1).value, norm): hoja_anterior.cell(r, 2)
                   for r in range(1, hoja_anterior.max_row + 1)}
     cambios = False
     for r in range(1, hoja_nueva.max_row + 1):
-        campo = norm(str(hoja_nueva.cell(r, 1).value or ''))
+        campo = clave_campo(hoja_nueva.cell(r, 1).value, norm)
         celda = hoja_nueva.cell(r, 2)
         if campo not in excluidos:
             if (campo in pendientes_derivados and
@@ -2421,6 +2430,7 @@ def respetar_campos_no_seleccionados(excel_nuevo, excel_anterior, nombre_examen,
         antigua = origen.get(campo)
         if antigua is not None:
             celda.value = copy.copy(antigua.value)
+            celda.data_type = antigua.data_type
             # Nunca copiar _style entre libros diferentes: sus índices de
             # fuentes/rellenos pueden diferir e invalidar el XLSX resultante.
             celda.font = copy.copy(antigua.font)
@@ -2505,6 +2515,7 @@ def _calculo_excel_sesion(clave, funcion, *args, **kwargs):
 
 
 def comparar_plantillas_excel(bytes_antiguo, bytes_nuevo, nombre_examen):
+    from estructura_fichas import clave_campo
     def extraer_datos_fichas(raw_bytes):
         if not raw_bytes:
             return {}, 0, [], False
@@ -2518,7 +2529,7 @@ def comparar_plantillas_excel(bytes_antiguo, bytes_nuevo, nombre_examen):
                     campo = str(ws.cell(r, 1).value or '').strip()
                     valor = str(ws.cell(r, 2).value or '').strip()
                     if campo:
-                        datos_examen[norm(campo)] = (
+                        datos_examen[clave_campo(campo, norm)] = (
                             nombre_campo_visible(campo),
                             "" if valor.casefold() in ["nan", "none", "null"] else valor)
             return datos_examen, len(hojas), hojas, ws is not None
@@ -2538,7 +2549,7 @@ def comparar_plantillas_excel(bytes_antiguo, bytes_nuevo, nombre_examen):
         etiqueta_ant, val_ant = datos_ant.get(campo, (campo, ""))
         etiqueta_nue, val_nue = datos_nue.get(campo, (campo, ""))
 
-        if val_ant != val_nue:
+        if val_ant != val_nue or campo not in datos_ant:
             if not val_ant and val_nue:
                 tipo = "Campo nuevo incorporado"
             elif val_ant and not val_nue:
@@ -6233,7 +6244,8 @@ else:
                                                                texto_busqueda, parse_labeled_text(
                                                                    texto_busqueda, aliases_area, examen_activo))))
                                     parsed_pdf_data = completar_campos_bioquimica(
-                                        raw_text, parsed_pdf_data, aliases_area)
+                                        raw_text, parsed_pdf_data, aliases_area,
+                                        pdf_bytes=pdf_activo.getvalue(), rango_paginas=rango_paginas_manual)
                                     parsed_pdf_data = completar_campos_micro_hormonas(
                                         raw_text, parsed_pdf_data, aliases_area)
                                 if area_activa == "Derivados":
@@ -6474,7 +6486,8 @@ else:
                             if ediciones_previas:
                                 data.update(ediciones_previas)
                                 for campo, valor in ediciones_previas.items():
-                                    out_bytes = actualizar_campo_excel(out_bytes, examen_activo, campo, valor)
+                                    out_bytes = actualizar_campo_excel(out_bytes, examen_activo, campo, valor,
+                                                                          clinica_bio=es_alias_bioquimica(aliases_area))
                             # Reconstruir el formato documental que no está
                             # disponible en una celda de texto plano de AG Grid.
                             # La fuente se comprueba campo por campo: otras Carteras
@@ -6710,9 +6723,11 @@ else:
                 st.caption("Fuentes de mayor a menor prioridad. Se destaca la utilizada en el examen.")
                 origen_registrado = st.session_state.get("origen_campos_documentales", {})
                 propuestas_pdf_panel = _propuestas_comparables_procedencia(
-                    st.session_state.get("procedencia_pdf_campos", {}))
+                    st.session_state.get("procedencia_pdf_campos", {}),
+                    clinica_bio=es_alias_bioquimica(aliases_area))
                 propuestas_documentales_panel = _propuestas_comparables_procedencia(
-                    st.session_state.get("procedencia_valores_documentales", {}))
+                    st.session_state.get("procedencia_valores_documentales", {}),
+                    clinica_bio=es_alias_bioquimica(aliases_area))
                 filas_cuaderno = []
                 # Exactamente el mismo orden de la tabla de revisión.
                 for campo in aliases_area:
@@ -7508,6 +7523,14 @@ else:
 
             edited_df = pd.DataFrame(grid_response['data'])
             filas_de_grid = edited_df.to_dict('records')
+            # Un resultado «No encontrado» vacío no borra información previa.
+            # La transición de una propuesta con texto a vacío sí es un
+            # borrado deliberado y se aplica una vez en esta revisión.
+            borrados_explicitos = {
+                str(fila['Campo']) for fila in filas_de_grid
+                if ht.texto_celda(st.session_state.get('data_extracted', {}).get(str(fila['Campo'])))
+                and not ht.texto_celda(fila.get('Información extraída'))
+            }
             # El grid puede retener la última marca oculta al actualizarse
             # sin volver a montar el componente. Una misma marca se consume
             # UNA sola vez para evitar deshacer en cascada durante otros reruns.
@@ -7608,7 +7631,8 @@ else:
                 st.session_state["result_bytes"],
                 edited_df,
                 examen_activo or "",
-                campos_forzar=st.session_state.pop("campos_restaurados_tabla", None),
+                campos_forzar=(set(st.session_state.pop("campos_restaurados_tabla", None) or ())
+                               | borrados_explicitos),
             )
             st.session_state["result_bytes"] = updated_excel_bytes
             # La descarga y la escritura SQLite usan la MISMA versión filtrada.
